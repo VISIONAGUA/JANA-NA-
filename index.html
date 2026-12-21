@@ -241,6 +241,23 @@ main{padding:6px 24px 40px;max-width:1320px}
 #toast.err{background:var(--err)}
 .demo{background:#7a5af5;color:#fff;text-align:center;font-size:12.5px;font-weight:700;padding:5px}
 
+/* ---------- finanças ---------- */
+.dh{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub);font-weight:600}
+.dh input{padding:9px 10px;border:1.5px solid var(--borda);border-radius:10px;background:#fff}
+.formDesp{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-bottom:6px}
+.formDesp .larga{grid-column:span 2}
+.formDesp .btn{grid-column:span 2;margin-bottom:10px}
+.linha.forte{border-bottom-style:solid}
+.linha.destaque{background:var(--azulC);border-radius:10px;padding:10px 12px;margin:6px 0;border:0}
+.linha.destaque span,.linha.destaque b{color:var(--azul2)}
+.item.excl{opacity:.75}
+.item.excl b{text-decoration:line-through;text-decoration-color:var(--err)}
+.lnk{color:var(--err);font-size:12px;text-decoration:underline;background:none;padding:0}
+.tab{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:12px}
+.tab th{font-size:12px;color:var(--sub);font-weight:600;text-align:right;padding:6px;border-bottom:1px solid var(--borda)}
+.tab td{padding:7px 6px;text-align:right;border-bottom:1px dashed var(--borda);font-variant-numeric:tabular-nums}
+.tab th:first-child,.tab td:first-child{text-align:left}
+
 /* ---------- celular ---------- */
 @media (max-width:1100px){
   .s8,.s7,.s6,.s5,.s4{grid-column:span 12}
@@ -336,10 +353,11 @@ const DEMO = /[?&]demo\b/.test(location.search);
    ESTADO
    ===================================================================== */
 const S = { st:{}, cfg:{}, trans:{}, mp:{}, ciclos:{}, fila:{}, dev:{}, wh:{},
+            fin:{manuais:{}, despesas:{}, fechamentos:{}, config:{}, excluidos:{}}, transMes:{},
             logs:{esp:[],api:[],mp_api:[],conexao:[],travamentos:[],reservatorio:[]},
             offset:0, user:null, bombaDesde:0, bombaAnt:false, carregado:false };
 const UI = { pag:'inicio', tempo:null, tempoSujo:false, qtd:2, periodo:'hoje', meio:'todos',
-             status:'todos', busca:'', logAba:'esp', limite:60, cfgSuja:{} };
+             status:'todos', busca:'', logAba:'esp', limite:60, cfgSuja:{}, finMes:'', finModo:'mes', finIni:'', finFim:'' };
 let db = null, auth = null;
 
 /* =====================================================================
@@ -432,7 +450,7 @@ function resumo(ts){
   for (const t of ts){
     const m = meioDe(t);
     if (t.status === 'liberado'){
-      if (m === 'manual'){ r.manuais += N(t.garrafoes)||1; continue; }
+      if (m === 'manual'){ r.manuais += garrafoesManual(t); continue; }
       r.fat += N(t.valor); r.vendas++; r.garrafoes += N(t.garrafoes)||1;
       r.porMeio[m] += N(t.valor); r.qtdMeio[m]++;
     } else if (t.status === 'estornado'){ r.estornado += N(t.valor_estornado||t.valor); r.nEstornos++; }
@@ -479,9 +497,15 @@ async function alternarSistema(){
   await gravar(() => ref('/config/ligado').set(!ligado), ligado ? 'Sistema desligado' : 'Sistema ligado');
   desenhar();
 }
-async function liberarUm(){
-  const t = N(S.st.tempo_bomba_aplicado || S.cfg.tempo_bomba_seg);
-  if (!await confirmar('Liberar 1 garrafão?', `A bomba vai ligar por <b>${t} s</b>. Fica registrado como liberação manual (sem cobrança).`, 'Liberar água', 'verde')) return;
+/* pagamentoPix: quando a água é liberada para um PIX que ficou "aguardando você" —
+   esse já foi pago pelo Mercado Pago, então NÃO vira venda manual. */
+async function liberarUm(pagamentoPix){
+  const t = N(S.st.tempo_bomba_aplicado || S.cfg.tempo_bomba_seg), vm = finCfg('valor_manual');
+  if (!await confirmar('Liberar 1 garrafão?', pagamentoPix
+      ? `A bomba vai ligar por <b>${t} s</b> para o pagamento <b>${esc(pagamentoPix)}</b>.`
+      : `A bomba vai ligar por <b>${t} s</b>. Fica registrado em Finanças como <b>venda manual de ${brl(vm)}</b>.`, 'Liberar água', 'verde')) return;
+  if (!pagamentoPix) await registrarManual(1, 'um_garrafao', '');
+  if (DEMO && !pagamentoPix){ const ts = agora(); S.trans['manual_' + ts] = {id:'manual_' + ts, valor:0, status:'liberado', origem:'manual_dash', motivo:'manual', processado_em:ts, garrafoes:1, autorizado_por:quem()}; desenhar(); }
   await gravar(() => ref('/comandos').update({ligar_bomba:true, ligar_bomba_por:quem()}), 'Comando enviado — a bomba liga em instantes');
 }
 async function pararBomba(){
@@ -496,35 +520,59 @@ async function salvarTempo(){
 }
 function mudarTempo(d){ UI.tempo = Math.min(300, Math.max(5, N(UI.tempo) + d)); UI.tempoSujo = UI.tempo !== N(S.cfg.tempo_bomba_seg); desenhar(); }
 function tempoPreset(v){ UI.tempo = v; UI.tempoSujo = v !== N(S.cfg.tempo_bomba_seg); desenhar(); }
-function maxGarrafoes(){ return Math.max(1, N(S.st.max_garrafoes_aplicado || S.cfg.max_garrafoes || 5)); }
+function maxMaquina(){ return Math.max(1, N(S.st.max_garrafoes_aplicado || S.cfg.max_garrafoes || 5)); }
+/* liberando um por vez o limite da máquina não se aplica; até 10 por vez */
+function maxGarrafoes(){ return caminhoPedidoOk() ? maxMaquina() : Math.max(maxMaquina(), 10); }
 function mudarQtd(d){ UI.qtd = Math.min(maxGarrafoes(), Math.max(2, UI.qtd + d)); desenhar(); }
 function qtdPreset(v){ UI.qtd = Math.min(maxGarrafoes(), v); desenhar(); }
-/* A máquina da Janaína não tem comando de vários garrafões: o painel cria um pedido no
-   mesmo lugar onde chegam os pagamentos do webhook, com o valor exato de N garrafões.
-   A ESP32 trata como um pagamento normal (tempo de bomba + pausa entre garrafões).
-   O número começa com "manual_painel_" e por isso fica FORA do faturamento aqui. */
+/* VÁRIOS GARRAFÕES — dois caminhos:
+   1) PEDIDO (preferido): o painel cria em /webhook_pagamentos um "pagamento" manual_painel_<ts> com o valor
+      exato de N garrafões; a ESP32 faz tudo sozinha (tempo de bomba + pausa). Precisa: venda de vários
+      ligada, preço configurado e o Firebase deixar o painel gravar ali.
+   2) UM POR VEZ (reserva): o painel manda "Liberar 1 garrafão" N vezes, esperando a bomba desligar e a
+      pausa de troca entre um e outro. Usa só o comando que já funciona. A TELA PRECISA FICAR ABERTA.
+   O painel tenta o 1; se o Firebase recusar, se a máquina não pegar o pedido em 15 s, ou se a venda
+   de vários estiver desligada, usa o 2. Cada garrafão liberado fica gravado pela máquina e conta
+   R$ valor_manual em Finanças. */
+const SEQ = { ativo:false, total:0, atual:0, feitos:0, fase:'', ate:0, parar:false };
+let wakeLock = null;
+function caminhoPedidoOk(){ return !UI.pedidoFalhou && B(S.st.multi_ativo_aplicado) && N(S.cfg.valor) > 0; }
 function motivoNaoLibera(n){
+  if (SEQ.ativo) return 'Já está liberando garrafões.';
   if (!online()) return 'A máquina está sem sinal.';
-  if (!(S.cfg.ligado !== false && S.cfg.ligado !== 'false')) return 'As vendas estão desligadas: ligue antes de liberar.';
-  if (!B(S.st.multi_ativo_aplicado)) return 'A venda de vários garrafões está desligada na máquina. Ligue em Ajustes.';
-  if (!(N(S.cfg.valor) > 0)) return 'O preço do garrafão não está configurado.';
   if (n > maxGarrafoes()) return `O máximo por pedido é ${maxGarrafoes()}.`;
   if (manualPendente()) return 'Já existe uma liberação esperando a máquina.';
   if (ocupada()) return 'A máquina está ocupada com outro pedido.';
   return '';
 }
+function esperarAte(cond, maxSeg){
+  return new Promise(res => {
+    if (cond()) return res(true);
+    const t0 = Date.now(), iv = setInterval(() => {
+      if (cond()){ clearInterval(iv); res(true); }
+      else if (Date.now() - t0 > maxSeg * 1000){ clearInterval(iv); res(false); }
+    }, 250);
+  });
+}
 async function liberarVarios(){
-  const n = UI.qtd, t = N(S.st.tempo_bomba_aplicado || S.cfg.tempo_bomba_seg), iv = N(S.st.intervalo_doses_aplicado || cfgV('intervalo_doses_seg'));
+  const n = UI.qtd, t = N(S.st.tempo_bomba_aplicado || S.cfg.tempo_bomba_seg), iv = N(S.st.intervalo_doses_aplicado || cfgV('intervalo_doses_seg')) || 20;
   const erro = motivoNaoLibera(n);
   if (erro){ toast(erro, true); return; }
+  const viaPedido = caminhoPedidoOk() && n <= maxMaquina();   // acima do máximo a máquina recusaria o "pagamento"
   if (!await confirmar(`Liberar ${n} garrafões?`,
-      `Cada garrafão enche por <b>${t} s</b>, com <b>${iv} s</b> para trocar entre um e outro. Fica registrado como <b>liberação manual</b> (sem cobrança) e não entra no faturamento deste painel.`,
+      `Cada garrafão enche por <b>${t} s</b>, com <b>${iv} s</b> para trocar entre um e outro.<br>Entra em Finanças como <b>venda manual de ${brl(n * finCfg('valor_manual'))}</b> (${brl(finCfg('valor_manual'))} cada).` +
+      (viaPedido ? '' : '<br><br><b>Deixe esta tela aberta</b> até terminar: o painel libera um garrafão de cada vez.'),
       `Liberar ${n} garrafões`, 'verde')) return;
-  const erro2 = motivoNaoLibera(n);              // a situação pode ter mudado com a janela aberta
+  const erro2 = motivoNaoLibera(n);
   if (erro2){ toast(erro2, true); return; }
+  if (viaPedido && await liberarPorPedido(n)) return;
+  rodarUmPorVez(n, iv);
+}
+async function liberarPorPedido(n){
   const ts = agora(), id = PREFIXO_MANUAL + ts;
-  const valor = Math.round(N(S.cfg.valor) * 100) * n / 100;   // valor EXATO de n garrafões
-  if (DEMO){ S.wh[id] = {valor}; desenhar(); setTimeout(() => { delete S.wh[id]; desenhar(); }, 4000); toast(`(demonstração) liberando ${n} garrafões — R$ ${valor.toFixed(2)}`); return; }
+  const valor = Math.round(N(S.cfg.valor) * 100) * n / 100;   // valor EXATO de n garrafões (é o que a máquina confere)
+  const kFin = await registrarManual(n, 'varios_garrafoes', id);
+  if (DEMO){ S.wh[id] = {valor, garrafoes:n}; desenhar(); setTimeout(() => { if (!S.wh[id]) return; delete S.wh[id]; S.trans[id] = {id, valor, status:'liberado', origem:'online', motivo:'multi_garrafoes', processado_em:agora(), garrafoes:n}; desenhar(); }, 4000); toast(`(demonstração) liberando ${n} garrafões`); return true; }
   try {
     await ref('/webhook_pagamentos/' + id).set({
       id, valor, status:'approved', tipo:'manual_painel', metodo:'painel',
@@ -532,18 +580,335 @@ async function liberarVarios(){
       atraso_webhook_seg:0, consulta_ms:0, via:'painel/' + quem(), external_reference:'', processado:false,
       garrafoes:n, pedido_por:quem()
     });
-    toast(`Liberando ${n} garrafões — a máquina começa em instantes`);
   } catch(e){
-    toast(String(e.code||e.message).toUpperCase().includes('PERMISSION')
-      ? 'O Firebase não deixou o painel criar o pedido (permissão em webhook_pagamentos).'
-      : 'Não foi possível enviar: ' + (e.code||e.message), true);
+    console.warn('pedido recusado pelo Firebase', e);
+    cancelarManual(kFin, 'pedido recusado pelo Firebase');
+    UI.pedidoFalhou = true;
+    toast('O Firebase não aceitou o pedido — liberando um garrafão de cada vez');
+    return false;
   }
+  toast(`Pedido de ${n} garrafões enviado — a máquina começa em instantes`);
+  // a máquina lê os pedidos a cada ~1 s; se em 15 s não pegou, algo está errado: tira o pedido e usa o caminho 2
+  const pegou = await esperarAte(() => !S.wh[id] || B(S.st.bomba_ativa) || !!S.trans[id], 15);
+  if (pegou) return true;
+  try { await ref('/webhook_pagamentos/' + id).remove(); } catch(e){}
+  await new Promise(r => setTimeout(r, 2500));
+  const s = await ref('/transacoes/' + id + '/status').once('value').catch(() => null);
+  if (s && s.exists()){ toast(`A máquina registrou o pedido (${s.val()})`); return true; }
+  cancelarManual(kFin, 'máquina não pegou o pedido');
+  UI.pedidoFalhou = true;
+  toast('A máquina não pegou o pedido — liberando um garrafão de cada vez');
+  return false;
 }
+async function rodarUmPorVez(n, pausa){
+  Object.assign(SEQ, { ativo:true, total:n, atual:0, feitos:0, fase:'esperando', ate:0, parar:false });
+  try { if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch(e){}
+  await registrarManual(n, 'varios_garrafoes', 'um_por_vez_' + agora());
+  desenhar();
+  let motivoFim = '';
+  for (let i = 1; i <= n && !SEQ.parar; i++){
+    if (i > 1){
+      SEQ.fase = 'troca'; SEQ.ate = agora() + pausa; desenhar();
+      await esperarAte(() => SEQ.parar || agora() >= SEQ.ate, pausa + 2);
+      if (SEQ.parar) break;
+    }
+    SEQ.fase = 'esperando'; desenhar();
+    if (!await esperarAte(() => SEQ.parar || (!B(S.st.bomba_ativa) && !pedidoAtual() && online()), 120)){ motivoFim = 'a máquina ficou ocupada ou sem sinal'; break; }
+    if (SEQ.parar) break;
+    SEQ.atual = i; SEQ.fase = 'enchendo'; desenhar();
+    if (DEMO){
+      const ts = agora(); S.st.bomba_ativa = true; noStatus(); desenhar();
+      S.trans['manual_' + ts + '_' + i] = {id:'manual_' + ts + '_' + i, valor:0, status:'liberado', origem:'manual_dash', motivo:'manual', processado_em:ts, garrafoes:1, autorizado_por:quem()};
+      setTimeout(() => { S.st.bomba_ativa = false; noStatus(); desenhar(); }, 3000);
+    } else {
+      try { await ref('/comandos').update({ligar_bomba:true, ligar_bomba_por:quem()}); }
+      catch(e){ motivoFim = 'não foi possível enviar o comando (' + (e.code||e.message) + ')'; break; }
+    }
+    if (!await esperarAte(() => B(S.st.bomba_ativa), 30)){ motivoFim = 'a máquina não ligou a bomba em 30 s'; break; }
+    await esperarAte(() => !B(S.st.bomba_ativa), 900);
+    SEQ.feitos = i; desenhar();
+  }
+  const feitos = SEQ.feitos;
+  SEQ.ativo = false; SEQ.fase = '';
+  try { if (wakeLock) await wakeLock.release(); } catch(e){} wakeLock = null;
+  desenhar();
+  if (motivoFim) toast(`Parou no garrafão ${feitos} de ${n}: ${motivoFim}.`, true);
+  else toast(SEQ.parar ? `Parado: ${feitos} de ${n} garrafões liberados` : `Pronto: ${n} garrafões liberados`);
+}
+function pararUmPorVez(){ SEQ.parar = true; SEQ.ate = 0; desenhar(); toast('Os próximos garrafões foram cancelados (o atual termina de encher)'); }
+window.addEventListener('beforeunload', e => { if (SEQ.ativo){ e.preventDefault(); e.returnValue = ''; } });
 async function cancelarPendente(){
   const k = manualPendente(); if (!k) return;
-  if (!await confirmar('Cancelar a liberação?', 'A máquina ainda não pegou este pedido. Ele vai ser apagado.', 'Cancelar liberação', 'verm')) return;
-  if (DEMO){ delete S.wh[k]; desenhar(); toast('(demonstração) liberação cancelada'); return; }
-  await gravar(() => ref('/webhook_pagamentos/' + k).remove(), 'Liberação cancelada');
+  if (!await confirmar('Cancelar a liberação?', 'A máquina ainda não pegou este pedido. Ele vai ser apagado e a venda manual sai de Finanças.', 'Cancelar liberação', 'verm')) return;
+  const kFin = Object.keys(S.fin.manuais).find(x => S.fin.manuais[x].pedido === k && !S.fin.manuais[x].cancelado);
+  if (DEMO){ delete S.wh[k]; if (kFin) cancelarManual(kFin, 'cancelada antes de começar'); desenhar(); toast('(demonstração) liberação cancelada'); return; }
+  if (await gravar(() => ref('/webhook_pagamentos/' + k).remove(), 'Liberação cancelada') && kFin) cancelarManual(kFin, 'cancelada antes de começar');
+}
+
+/* =====================================================================
+   FINANÇAS — vendas manuais, despesas e fechamento do mês
+   Tudo em BASE/financeiro:  config {valor_manual, pct_vision}
+     manuais/{id}     {ts, garrafoes, valor_unit, valor_total, tipo, pedido, por, criado_em, cancelado?...}
+     despesas/{id}    {data:'AAAA-MM-DD', descricao, categoria, valor, por, criado_em, apagada?...}
+     fechamentos/{AAAA-MM}  foto dos números no dia do fechamento
+   Nada é apagado de verdade: cancelar/apagar só marca, com quem e quando.
+   ===================================================================== */
+const FIN_PADRAO = { valor_manual:3, pct_vision:20 };
+const finCfg = k => S.fin.config[k] !== undefined && S.fin.config[k] !== '' ? N(S.fin.config[k]) : FIN_PADRAO[k];
+const c2 = v => Math.round(N(v) * 100) / 100;
+
+/* SENHA DO ADMINISTRADOR — tirar/voltar entradas, apagar despesas, mudar as regras e refazer fechamento.
+   Aqui fica só o código SHA-256 da senha (com "sal"), nunca a senha. Para trocar a senha, gere um novo código.
+   Depois de digitada, vale por 5 minutos nesta tela. */
+const ADM_SAL = 'o1seq2wmghvy0i7j';
+const ADM_HASH = '976a93f597219d51545a77d23002a15fcbefecbef84a49ecc6c966c6e6b9ee6f';
+let admAte = 0;
+function sha256js(str){
+  const bytes = Array.from(new TextEncoder().encode(str)), K = [], H = [];
+  for (let c = 2, n = 0; n < 64; c++){
+    let primo = true; for (let d = 2; d * d <= c; d++) if (c % d === 0){ primo = false; break; }
+    if (primo){ if (n < 8) H[n] = (Math.pow(c, 1/2) % 1 * 4294967296) | 0; K[n++] = (Math.pow(c, 1/3) % 1 * 4294967296) | 0; }
+  }
+  const l = bytes.length * 8;
+  bytes.push(0x80); while (bytes.length % 64 !== 56) bytes.push(0);
+  for (let i = 7; i >= 0; i--) bytes.push(i >= 4 ? 0 : (l >>> (i * 8)) & 255);
+  const w = new Array(64), rr = (v, a) => (v >>> a) | (v << (32 - a));
+  for (let j = 0; j < bytes.length; j += 64){
+    for (let i = 0; i < 16; i++) w[i] = (bytes[j+4*i] << 24) | (bytes[j+4*i+1] << 16) | (bytes[j+4*i+2] << 8) | bytes[j+4*i+3];
+    for (let i = 16; i < 64; i++){
+      const s0 = rr(w[i-15], 7) ^ rr(w[i-15], 18) ^ (w[i-15] >>> 3), s1 = rr(w[i-2], 17) ^ rr(w[i-2], 19) ^ (w[i-2] >>> 10);
+      w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++){
+      const t1 = (h + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+      const t2 = ((rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    [a, b, c, d, e, f, g, h].forEach((v, i) => { H[i] = (H[i] + v) | 0; });
+  }
+  return H.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+}
+async function sha256hex(txt){
+  try {
+    if (window.crypto && crypto.subtle){
+      const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+      return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+  } catch(e){}
+  return sha256js(txt);
+}
+async function exigirAdm(acao){
+  if (Date.now() < admAte) return true;
+  const v = await confirmar('Senha do administrador', `Só o administrador pode ${acao}. Digite a senha:`, 'Confirmar', '', {tipo:'password', valor:''});
+  if (v === false) return false;
+  if (await sha256hex(ADM_SAL + '|' + v) !== ADM_HASH){ toast('Senha incorreta', true); return false; }
+  admAte = Date.now() + 5 * 60 * 1000;
+  return true;
+}
+const numBR = s => { s = String(s ?? '').trim(); return s.includes(',') ? Number(s.replace(/\./g,'').replace(',','.')) : Number(s); };
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const CATEGORIAS = ['Energia','Água','Filtros e insumos','Manutenção','Aluguel','Internet','Funcionário','Taxas','Outros'];
+const TIPO_MANUAL = { um_garrafao:'1 garrafão pelo painel', varios_garrafoes:'vários garrafões pelo painel', avulsa:'registrada à mão' };
+function mesAtual(){ const d = new Date(); return d.getFullYear() + '-' + d2(d.getMonth()+1); }
+function hojeISO(){ const d = new Date(); return d.getFullYear() + '-' + d2(d.getMonth()+1) + '-' + d2(d.getDate()); }
+function limitesMes(m){ const [a,b] = m.split('-').map(Number); return [Math.floor(new Date(a,b-1,1)/1000), Math.floor(new Date(a,b,1)/1000)]; }
+function nomeMes(m){ const [a,b] = m.split('-').map(Number); return MESES[b-1] + ' de ' + a; }
+function ultimosMeses(n){ const out = [], d = new Date(); d.setDate(1); for (let i = 0; i < n; i++){ out.push(d.getFullYear() + '-' + d2(d.getMonth()+1)); d.setMonth(d.getMonth()-1); } return out; }
+function dataBR(iso){ const [a,m,d] = String(iso).split('-'); return `${d}/${m}/${a}`; }
+
+/* ENTRADAS MANUAIS — a conta vem do que a MÁQUINA gravou em /transacoes como liberação manual
+   (por qualquer painel, antigo ou novo):  manual_<ts> = 1 garrafão;  manual_painel_<ts> = N garrafões.
+   Cada garrafão vale finCfg('valor_manual') (R$ 3,00). Somam-se também as vendas registradas à mão
+   (financeiro/manuais com tipo 'avulsa'). O registro que o painel faz ao liberar (um_garrafao /
+   varios_garrafoes) é só histórico de quem pediu e NÃO soma, para não contar duas vezes.
+   "Tirar da conta" um registro da máquina grava financeiro/excluidos/{id} (com quem e quando). */
+function garrafoesManual(t){ return String(t.id||'').startsWith(PREFIXO_MANUAL) ? Math.max(1, N(t.garrafoes)) : 1; }
+function ehManualMaquina(t){ return t.status === 'liberado' && meioDe(t) === 'manual'; }
+function manuaisDe(tr, ini, fim){
+  const vm = finCfg('valor_manual'), out = [], porPedido = {};
+  Object.values(S.fin.manuais).forEach(x => { if (x && x.pedido) porPedido[x.pedido] = x; });
+  tr.forEach(t => {
+    const ts = N(t.processado_em);
+    if (!ehManualMaquina(t) || ts < ini || ts >= fim || S.fin.excluidos[t.id]) return;
+    const g = garrafoesManual(t);
+    out.push({ _k:t.id, fonte:'maquina', ts, garrafoes:g, valor_total:c2(g * vm),
+      por: t.autorizado_por || (porPedido[t.id] || {}).por || (S.wh[t.id] || {}).pedido_por || '' });
+  });
+  Object.entries(S.fin.manuais).forEach(([k,x]) => {
+    if (x && x.tipo === 'avulsa' && !x.cancelado && N(x.ts) >= ini && N(x.ts) < fim)
+      out.push({ _k:k, fonte:'avulsa', ts:N(x.ts), garrafoes:N(x.garrafoes), valor_total:N(x.valor_total), por:x.por || '' });
+  });
+  return out.sort((a,b) => b.ts - a.ts);
+}
+function manuaisEntre(ini, fim){ return manuaisDe(vendasEntre(ini, fim), ini, fim); }
+
+async function registrarManual(n, tipo, pedido){
+  const vm = finCfg('valor_manual');
+  const reg = { ts:agora(), garrafoes:n, valor_unit:vm, valor_total:c2(vm*n), tipo, pedido: pedido||'', por:quem(), criado_em:agora() };
+  if (DEMO){ const k = 'demo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7); S.fin.manuais[k] = reg; desenhar(); return k; }
+  try { const r = ref('/financeiro/manuais').push(); await r.set(reg); return r.key; }
+  catch(e){
+    if (tipo === 'avulsa'){ toast('Não foi possível registrar a venda manual: ' + (e.code||e.message), true); return null; }
+    console.warn('histórico da liberação não gravado', e); return '';   // a conta vem da máquina: segue liberando
+  }
+}
+async function cancelarManual(k, motivoTxt){
+  if (!k) return;
+  const upd = { cancelado:true, cancelado_em:agora(), cancelado_por:quem(), motivo_cancelamento:motivoTxt||'' };
+  if (DEMO){ Object.assign(S.fin.manuais[k] || {}, upd); desenhar(); return; }
+  try { await ref('/financeiro/manuais/' + k).update(upd); } catch(e){ console.warn(e); }
+}
+async function apagarManual(k, fonte){
+  if (!await exigirAdm('tirar entradas da conta')) return;
+  const x = manuaisDe(Object.values(S.transMes).filter(Array.isArray).flat().concat(lista()), 0, 9e9).find(y => y._k === k) || {};
+  if (!await confirmar('Tirar esta entrada manual da conta?', `${dataHora(N(x.ts))} · ${N(x.garrafoes)} garrafão(ões) · <b>${brl(x.valor_total)}</b>.<br>Use só se a água não foi entregue ou se foi registrada errado. Fica guardado quem tirou e quando.`, 'Tirar da conta', 'verm')) return;
+  if (fonte === 'avulsa'){ await cancelarManual(k, 'retirada pelo painel'); toast('Entrada manual retirada da conta'); return; }
+  const reg = { por:quem(), em:agora(), garrafoes:N(x.garrafoes), valor:N(x.valor_total) };
+  if (DEMO) S.fin.excluidos[k] = reg;
+  await gravar(() => ref('/financeiro/excluidos/' + k).set(reg), 'Entrada manual retirada da conta');
+  desenhar();
+}
+async function devolverManual(k){
+  if (!await exigirAdm('voltar entradas para a conta')) return;
+  if (!await confirmar('Voltar a contar esta entrada?', 'Ela volta a somar como venda manual.', 'Voltar a contar', 'verde')) return;
+  if (DEMO) delete S.fin.excluidos[k];
+  await gravar(() => ref('/financeiro/excluidos/' + k).remove(), 'Entrada voltou para a conta');
+  desenhar();
+}
+async function registrarAvulsa(){
+  const v = await confirmar('Registrar venda manual', `Use só quando a água saiu <b>sem a máquina registrar</b> (a máquina já conta sozinha toda liberação pelo painel, antigo ou novo). Fica registrada agora, a ${brl(finCfg('valor_manual'))} por garrafão.<br><br>Quantos garrafões?`, 'Registrar', 'verde', {tipo:'number', min:1, max:50, valor:1});
+  if (v === false) return;
+  const n = Math.round(Number(v));
+  if (!(n >= 1 && n <= 50)) return toast('Quantidade inválida', true);
+  if (await registrarManual(n, 'avulsa', '')) toast(`Venda manual de ${n} garrafão(ões) registrada`);
+}
+
+/* ---------- período do relatório: mês inteiro ou data/hora escolhidas ---------- */
+const isoLocal = ts => { const d = new Date(ts*1000); return d.getFullYear() + '-' + d2(d.getMonth()+1) + '-' + d2(d.getDate()); };
+const dtLocal  = ts => isoLocal(ts) + 'T' + hora(ts);
+function dataHoraBR(ts){ return dataBR(isoLocal(ts)) + ' ' + hora(ts); }
+function limitesAtuais(){
+  if (UI.finModo === 'periodo') return [Math.floor(new Date(UI.finIni)/1000), Math.floor(new Date(UI.finFim)/1000) + 60];
+  return limitesMes(UI.finMes);
+}
+function rotuloPeriodo(ini, fim){ return UI.finModo === 'periodo' ? `${dataHoraBR(ini)} até ${dataHoraBR(fim - 60)}` : nomeMes(UI.finMes); }
+function despesasEntre(ini, fim){
+  const a = isoLocal(ini), b = isoLocal(fim - 1);
+  return Object.entries(S.fin.despesas).map(([k,v]) => ({...v, _k:k}))
+    .filter(d => !d.apagada && String(d.data||'') >= a && String(d.data||'') <= b)
+    .sort((x,y) => String(y.data).localeCompare(String(x.data)) || N(y.criado_em) - N(x.criado_em));
+}
+/* transações do período: os últimos 32 dias já estão carregados; datas mais antigas são lidas uma vez */
+function transDoPeriodo(ini, fim){
+  if (DEMO || ini >= agora() - 32*86400) return vendasEntre(ini, fim);
+  const ch = ini + '_' + fim;
+  if (S.transMes[ch]) return S.transMes[ch];
+  if (!S.transMes['_' + ch]){
+    S.transMes['_' + ch] = true;
+    ref('/transacoes').orderByChild('processado_em').startAt(ini).endAt(fim - 1).once('value').then(s => {
+      S.transMes[ch] = Object.entries(s.val() || {}).map(([k,v]) => ({...v, id:v.id||k})).sort((a,b) => N(b.processado_em) - N(a.processado_em));
+      desenhar();
+    }).catch(e => { delete S.transMes['_' + ch]; erroLeitura(e); });
+  }
+  return null;
+}
+function calcPeriodo(ini, fim){
+  const tr = transDoPeriodo(ini, fim);
+  if (!tr) return null;
+  const r = resumo(tr), man = manuaisDe(tr, ini, fim), desp = despesasEntre(ini, fim);
+  const fatPix = c2(r.fat), fatMan = c2(man.reduce((a,x) => a + N(x.valor_total), 0));
+  const gMan = man.reduce((a,x) => a + N(x.garrafoes), 0), despT = c2(desp.reduce((a,x) => a + N(x.valor), 0));
+  const total = c2(fatPix + fatMan), lucro = c2(total - despT), pct = finCfg('pct_vision');
+  const vision = c2(Math.max(0, lucro) * pct / 100);
+  const excl = tr.filter(t => ehManualMaquina(t) && S.fin.excluidos[t.id]);
+  return { m: UI.finModo === 'periodo' ? '' : UI.finMes, rot: rotuloPeriodo(ini, fim), ini, fim, tr, r, man, desp, fatPix, fatMan, gMan, despT,
+           total, lucro, pct, vision, ponto:c2(lucro - vision), excl, pend: tr.filter(t => t.status === 'aguardando_autorizacao').length };
+}
+function calcAtual(){ const [a, b] = limitesAtuais(); return calcPeriodo(a, b); }
+function mudarModoFin(m){
+  UI.finModo = m;
+  if (m === 'periodo' && !UI.finIni){ UI.finIni = dtLocal(inicioDia(0)); UI.finFim = dtLocal(agora()); }
+  navegar('financeiro');
+}
+function aplicarPeriodo(){
+  const a = $('fIni').value, b = $('fFim').value;
+  if (!a || !b) return toast('Escolha a data e a hora de início e de fim', true);
+  if (new Date(b) <= new Date(a)) return toast('O fim precisa ser depois do início', true);
+  UI.finIni = a; UI.finFim = b; navegar('financeiro');
+}
+function periodoRapido(q){
+  const h0 = inicioDia(0);
+  const [a, b] = q === 'hoje' ? [h0, agora()] : q === 'ontem' ? [inicioDia(1), h0 - 60] : [inicioDia(6), agora()];
+  UI.finIni = dtLocal(a); UI.finFim = dtLocal(b); navegar('financeiro');
+}
+async function addDespesa(){
+  const data = $('dData').value, desc = $('dDesc').value.trim(), cat = $('dCat').value, valor = numBR($('dValor').value);
+  if (!data) return toast('Informe a data da despesa', true);
+  if (!(valor > 0)) return toast('Informe o valor da despesa', true);
+  if (!desc && cat === 'Outros') return toast('Descreva a despesa', true);
+  const m = data.slice(0, 7);
+  if (S.fin.fechamentos[m] && !await confirmar('Mês já fechado', `${nomeMes(m)} já foi fechado. A despesa entra e o fechamento vai precisar ser refeito. Continuar?`, 'Lançar mesmo assim', '')) return;
+  const reg = { data, descricao: desc || cat, categoria:cat, valor:c2(valor), por:quem(), criado_em:agora() };
+  if (DEMO) S.fin.despesas['demo_' + Date.now()] = reg;
+  if (await gravar(() => ref('/financeiro/despesas').push(reg), `Despesa de ${brl(valor)} lançada`)){
+    $('dDesc').value = ''; $('dValor').value = '';
+    if (UI.finModo === 'mes' && m !== UI.finMes){ UI.finMes = m; navegar('financeiro'); } else desenhar();
+  }
+}
+async function apagarDespesa(k){
+  if (!await exigirAdm('apagar despesas')) return;
+  const d = S.fin.despesas[k] || {};
+  if (!await confirmar('Apagar despesa?', `${dataBR(d.data)} · ${esc(d.categoria)} — ${esc(d.descricao)} · <b>${brl(d.valor)}</b>. Fica guardado quem apagou e quando.`, 'Apagar', 'verm')) return;
+  const upd = { apagada:true, apagada_em:agora(), apagada_por:quem() };
+  if (DEMO) Object.assign(S.fin.despesas[k], upd);
+  await gravar(() => ref('/financeiro/despesas/' + k).update(upd), 'Despesa apagada');
+  desenhar();
+}
+async function salvarFinCfg(){
+  const vm = numBR($('fVm').value), pct = numBR($('fPct').value);
+  if (!(vm > 0 && vm <= 100)) return toast('Valor da venda manual inválido', true);
+  if (!(pct >= 0 && pct <= 100)) return toast('Percentual inválido', true);
+  if (!await exigirAdm('mudar as regras da conta')) return;
+  const upd = { valor_manual:c2(vm), pct_vision:c2(pct), alterado_em:agora(), alterado_por:quem() };
+  if (DEMO) Object.assign(S.fin.config, upd);
+  await gravar(() => ref('/financeiro/config').update(upd), 'Configuração salva — vale para as próximas vendas');
+  desenhar();
+}
+async function fecharMes(){
+  if (UI.finModo !== 'mes') return;
+  const c = calcAtual(); if (!c) return;
+  if (S.fin.fechamentos[c.m] && !await exigirAdm('refazer um fechamento')) return;
+  if (!await confirmar(`Fechar ${nomeMes(c.m)}?`, `Total arrecadado <b>${brl(c.total)}</b> − despesas <b>${brl(c.despT)}</b> = lucro <b>${brl(c.lucro)}</b>.<br>Participação Vísion (${c.pct}%): <b>${brl(c.vision)}</b>.<br><br>Os números ficam guardados como estão hoje.`, 'Fechar mês', 'verde')) return;
+  const snap = { receita_pix:c.fatPix, vendas_pix:c.r.vendas, garrafoes_pix:c.r.garrafoes, receita_manual:c.fatMan, liberacoes_manuais:c.man.length,
+    garrafoes_manuais:c.gMan, total_arrecadado:c.total, despesas:c.despT, qtd_despesas:c.desp.length, lucro:c.lucro, pct_vision:c.pct,
+    participacao_vision:c.vision, fica_ponto:c.ponto, fechado_em:agora(), fechado_por:quem() };
+  if (DEMO) S.fin.fechamentos[c.m] = snap;
+  await gravar(() => ref('/financeiro/fechamentos/' + c.m).set(snap), `${nomeMes(c.m)} fechado`);
+  desenhar();
+}
+function exportarMes(){
+  const c = calcAtual(); if (!c) return toast('O relatório ainda está carregando', true);
+  const f = v => c2(v).toFixed(2).replace('.', ',');
+  const dt = ts => { const d = new Date(ts*1000); return [d2(d.getDate())+'/'+d2(d.getMonth()+1)+'/'+d.getFullYear(), d2(d.getHours())+':'+d2(d.getMinutes())+':'+d2(d.getSeconds())]; };
+  const mov = [];
+  c.tr.filter(t => t.status === 'liberado' && meioDe(t) !== 'manual').forEach(t => mov.push([N(t.processado_em), 'PIX', ...dt(N(t.processado_em)), 'Pagamento ' + t.id, N(t.garrafoes)||1, f(t.valor), '']));
+  c.man.forEach(x => mov.push([N(x.ts), 'Manual', ...dt(N(x.ts)), (x.fonte === 'avulsa' ? 'Registrada à mão' : 'Liberação manual ' + x._k) + ' (' + N(x.garrafoes) + ' × ' + f(finCfg('valor_manual')) + ')', N(x.garrafoes), f(x.valor_total), x.por]));
+  c.excl.forEach(t => { const ex = S.fin.excluidos[t.id] || {}, g = garrafoesManual(t);
+    mov.push([N(t.processado_em), 'Manual EXCLUÍDO', ...dt(N(t.processado_em)), `Liberado, mas excluído pela administração Vísion em ${dt(N(ex.em)).join(' ')} por ${ex.por || '?'} (era ${f(g * finCfg('valor_manual'))})`, g, '0,00', t.autorizado_por || '']); });
+  c.desp.forEach(d => { const ts = c.ini; mov.push([Math.floor(new Date(d.data + 'T12:00')/1000) || ts, 'Despesa', dataBR(d.data), '', d.categoria + ' — ' + d.descricao, '', '-' + f(d.valor), d.por]); });
+  mov.sort((a,b) => a[0] - b[0]);
+  const L = [['Vísion Água — Janaína — ' + c.rot], ['Gerado em', ...dt(agora()), quem()], [],
+    ['RESUMO'], ['Vendas PIX', f(c.fatPix), c.r.vendas + ' vendas', c.r.garrafoes + ' garrafões'],
+    ['Vendas manuais', f(c.fatMan), c.man.length + ' liberações', c.gMan + ' garrafões'],
+    ['Total arrecadado', f(c.total)], ['Despesas', f(c.despT), c.desp.length + ' lançamentos'], ['Lucro', f(c.lucro)],
+    ['Participação Vísion (' + c.pct + '%)', f(c.vision)], ['Fica com o ponto', f(c.ponto)], [],
+    ['MOVIMENTO'], ['Tipo','Data','Hora','Descrição','Garrafões','Valor (R$)','Por'], ...mov.map(r => r.slice(1))];
+  const csv = '\ufeff' + L.map(r => r.map(x => '"' + String(x ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+  a.download = `Janaina-financeiro-${c.m || (isoLocal(c.ini) + '_' + hora(c.ini).replace(':','h') + '_ate_' + isoLocal(c.fim - 60) + '_' + hora(c.fim - 60).replace(':','h'))}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 async function cancelarFila(){
   if (!await confirmar('Cancelar os garrafões restantes?', 'A bomba para e os garrafões que ainda não começaram são cancelados.', 'Cancelar restantes', 'verm')) return;
@@ -581,7 +946,7 @@ function confirmar(titulo, texto, botao, cor, entrada){
   return new Promise(res => {
     resolverModal = res;
     abrirModal(`<h3>${esc(titulo)}<button onclick="fecharModal()">×</button></h3><p>${texto}</p>
-      ${entrada ? `<label class="campo"><input id="mEntrada" type="${entrada.tipo}" min="${entrada.min}" max="${entrada.max}" value="${entrada.valor}" inputmode="decimal"></label>` : ''}
+      ${entrada ? `<label class="campo"><input id="mEntrada" type="${entrada.tipo}" ${entrada.tipo === 'number' ? `min="${entrada.min}" max="${entrada.max}" inputmode="decimal"` : 'autocomplete="off"'} value="${entrada.valor}" onkeydown="if(event.key==='Enter')fecharModal(this.value)"></label>` : ''}
       <div class="acoes"><button class="btn claro" onclick="fecharModal()">Voltar</button>
       <button class="btn ${cor}" onclick="fecharModal(${entrada ? "$('mEntrada').value" : 'true'})">${esc(botao)}</button></div>`);
     if (entrada) setTimeout(() => $('mEntrada').select(), 50);
@@ -596,6 +961,7 @@ function toast(msg, erro){ const t=$('toast'); t.textContent=msg; t.className='v
 const PAGINAS = [
   {id:'inicio',  n:'Início',   i:'casa'},
   {id:'vendas',  n:'Vendas',   i:'vendas'},
+  {id:'financeiro', n:'Finanças', i:'moeda'},
   {id:'pedidos', n:'Pedidos',  i:'garrafa'},
   {id:'maquina', n:'Máquina',  i:'chip'},
   {id:'ajustes', n:'Ajustes',  i:'ajuste'},
@@ -683,13 +1049,19 @@ function blocoMeios(r){
   return `<div class="meios">${k.map(m => `<i style="width:${r.porMeio[m]/tot*100}%;background:${MEIOS[m].c}"></i>`).join('')}</div>
     <div class="legenda">${k.map(m => `<div><s style="background:${MEIOS[m].c}"></s>${MEIOS[m].n} <small class="sub">(${r.qtdMeio[m]})</small><b class="num">${brl(r.porMeio[m])}</b></div>`).join('')}</div>`;
 }
+/* liberação manual tirada da conta pela administração (financeiro/excluidos/{id}) */
+const exclusaoDe = t => meioDe(t) === 'manual' ? S.fin.excluidos[t.id] || null : null;
+const TAG_EXCL = '<span class="tag err">Excluído pela Vísion</span>';
 function itemVenda(t){
-  const m = meioDe(t), M = MEIOS[m];
-  const g = N(t.garrafoes) || 1;
-  return `<div class="item" onclick="detalheVenda('${esc(t.id)}')">
+  const m = meioDe(t), M = MEIOS[m], man = m === 'manual';
+  const g = man ? garrafoesManual(t) : (N(t.garrafoes) || 1), ex = exclusaoDe(t);
+  const valorMan = brl(g * finCfg('valor_manual'));
+  const sub = !man ? esc(motivo(t.motivo))
+    : ex ? `Liberado pelo painel · <b style="color:var(--err)">excluído pela administração Vísion</b>` : 'Liberado pelo painel';
+  return `<div class="item${ex ? ' excl' : ''}" onclick="detalheVenda('${esc(t.id)}')">
     <div class="ico" style="background:${M.c}">${M.s}</div>
-    <div class="meio"><b>${M.n}${g>1?` · ${g} garrafões`:''}</b><small>${dataHora(N(t.processado_em))} · ${esc(m==='manual' ? 'Liberado pelo painel' : motivo(t.motivo))}</small></div>
-    <div class="valor num">${m==='manual'?'—':brl(t.valor)}<small>${tagStatus(t.status)}</small></div></div>`;
+    <div class="meio"><b>${M.n}${g>1?` · ${g} garrafões`:''}</b><small>${dataHora(N(t.processado_em))} · ${sub}</small></div>
+    <div class="valor num">${!man ? brl(t.valor) : ex ? `<s>${valorMan}</s>` : valorMan}<small>${ex ? TAG_EXCL : tagStatus(t.status)}</small></div></div>`;
 }
 function kpi(rot, val, comp, compVal){
   let em = '';
@@ -770,7 +1142,18 @@ PG.inicio = {
     const tb = N(st.tempo_bomba_aplicado || cfg.tempo_bomba_seg), iv = N(st.intervalo_doses_aplicado || cfgV('intervalo_doses_seg'));
     let corpo;
     const pend = manualPendente();
-    if (pend && !ped){
+    if (SEQ.ativo){
+      const g = [];
+      for (let i = 1; i <= SEQ.total; i++) g.push(`<div class="garrafa ${i <= SEQ.feitos ? 'feito' : i === SEQ.atual && SEQ.fase === 'enchendo' ? 'atual' : 'fila'}"><i></i><b>${i}</b></div>`);
+      const txt = SEQ.parar ? 'Terminando o garrafão atual…'
+        : SEQ.fase === 'enchendo' ? `Enchendo o garrafão <b>${SEQ.atual}</b> de <b>${SEQ.total}</b>`
+        : SEQ.fase === 'troca' ? `Troque o garrafão · próximo em <b class="num" data-ate="${SEQ.ate}">${relogio(SEQ.ate - agora())}</b>`
+        : 'Esperando a máquina…';
+      corpo = `<div class="sub">Liberando um garrafão de cada vez · <b style="color:var(--alrt)">deixe esta tela aberta</b></div>
+        <div class="garrafas">${g.join('')}</div>
+        <div class="resumoMulti">${txt}<br><b>${SEQ.feitos}</b> de <b>${SEQ.total}</b> prontos</div>
+        ${SEQ.parar ? '' : '<button class="btn verm larg" onclick="pararUmPorVez()">Cancelar restantes</button>'}`;
+    } else if (pend && !ped){
       const w = S.wh[pend] || {};
       corpo = `<div class="resumoMulti">⏳ Liberação de <b>${N(w.garrafoes) || Math.round(N(w.valor)/(N(cfg.valor)||1))} garrafões</b> enviada. Esperando a máquina começar (normalmente 1 a 3 segundos)…</div>
         <button class="btn claro larg" onclick="cancelarPendente()">Cancelar liberação</button>`;
@@ -796,8 +1179,9 @@ PG.inicio = {
           <button onclick="mudarQtd(1)" aria-label="mais um">+</button>
         </div>
         <div class="chips">${[2,3,4,5,6,8,10].filter(v=>v<=mx).map(v => `<button class="chip ${UI.qtd===v?'ativo':''}" onclick="qtdPreset(${v})">${v}</button>`).join('')}</div>
-        <div class="resumoMulti">Cada um enche por <b>${tb} s</b> com <b>${iv} s</b> para trocar · total ≈ <b>${dur(totSeg)}</b><br>Liberação manual: não entra no faturamento · máximo ${mx}</div>
-        ${(() => { const m = motivoNaoLibera(UI.qtd); return m ? `<div class="sub" style="color:var(--alrt);margin-bottom:8px">${esc(m)}</div>` : ''; })()}
+        <div class="resumoMulti">Cada um enche por <b>${tb} s</b> com <b>${iv} s</b> para trocar · total ≈ <b>${dur(totSeg)}</b><br>Venda manual de <b>${brl(UI.qtd * finCfg('valor_manual'))}</b> (${brl(finCfg('valor_manual'))} cada) · máximo ${mx}</div>
+        ${(() => { const m = motivoNaoLibera(UI.qtd); return m ? `<div class="sub" style="color:var(--alrt);margin-bottom:8px">${esc(m)}</div>`
+          : caminhoPedidoOk() ? '' : '<div class="sub" style="margin-bottom:8px">Vai liberar um garrafão de cada vez: deixe esta tela aberta até terminar.</div>'; })()}
         <button class="btn larg" onclick="liberarVarios()" ${motivoNaoLibera(UI.qtd)?'disabled':''}>${ic('garrafa')} Liberar ${UI.qtd} garrafões</button>`;
     }
     set('i-multi', `<h3>${ic('garrafa')} Vários garrafões <span class="dir">${B(st.multi_ativo_aplicado)?'venda de vários: ligada':'venda de vários: desligada'}</span></h3>${corpo}`);
@@ -806,10 +1190,13 @@ PG.inicio = {
     const hoje = resumo(vendasEntre(inicioDia(0), agora()+60));
     const hAgora = agora() - inicioDia(0);
     const ontemMesmo = resumo(vendasEntre(inicioDia(1), inicioDia(1) + hAgora));
+    const manH = manuaisEntre(inicioDia(0), agora()+60), manO = manuaisEntre(inicioDia(1), inicioDia(1) + hAgora);
+    const fMH = manH.reduce((a,x) => a + N(x.valor_total), 0), gMH = manH.reduce((a,x) => a + N(x.garrafoes), 0);
+    const totH = hoje.fat + fMH, totO = ontemMesmo.fat + manO.reduce((a,x) => a + N(x.valor_total), 0);
     set('i-kpi', [
-      kpi('Faturamento hoje', {t:brl(hoje.fat), n:hoje.fat}, `ontem até agora ${brl(ontemMesmo.fat)}`, ontemMesmo.fat),
-      kpi('Vendas hoje', {t:hoje.vendas, n:hoje.vendas}, `ontem até agora ${ontemMesmo.vendas}`, ontemMesmo.vendas),
-      kpi('Garrafões hoje', {t:hoje.garrafoes, n:hoje.garrafoes}, `${hoje.manuais} manual(is) · ${N(st.entregas_dia)} entregas no dia`),
+      kpi('Arrecadado hoje', {t:brl(totH), n:totH}, `ontem até agora ${brl(totO)}`, totO),
+      kpi('PIX · manual hoje', {t:`${brl(hoje.fat)}`}, `manual ${brl(fMH)} (${manH.length} liberação(ões))`),
+      kpi('Garrafões hoje', {t:hoje.garrafoes + gMH, n:hoje.garrafoes + gMH}, `${hoje.garrafoes} PIX · ${gMH} manual · ${N(st.entregas_dia)} entregas`),
       kpi('Ticket médio', {t:brl(hoje.vendas ? hoje.fat/hoje.vendas : 0)}, hoje.nEstornos ? `${hoje.nEstornos} estorno(s): ${brl(hoje.estornado)}` : 'nenhum estorno hoje')
     ].join(''));
 
@@ -843,6 +1230,120 @@ PG.inicio = {
   }
 };
 
+/* ---------------- FINANÇAS ---------------- */
+PG.financeiro = {
+  shell(){
+    if (!UI.finMes) UI.finMes = mesAtual();
+    const per = UI.finModo === 'periodo';
+    return `
+    <div class="filtros">
+      <div class="seg"><button class="${per?'':'ativo'}" onclick="mudarModoFin('mes')">Mês</button><button class="${per?'ativo':''}" onclick="mudarModoFin('periodo')">Data e hora</button></div>
+      ${per ? `
+        <label class="dh"><span>De</span><input id="fIni" type="datetime-local" value="${esc(UI.finIni)}"></label>
+        <label class="dh"><span>Até</span><input id="fFim" type="datetime-local" value="${esc(UI.finFim)}"></label>
+        <button class="btn peq" onclick="aplicarPeriodo()">Ver relatório</button>
+        <div class="chips" style="margin:0"><button class="chip" onclick="periodoRapido('hoje')">Hoje</button><button class="chip" onclick="periodoRapido('ontem')">Ontem</button><button class="chip" onclick="periodoRapido('7')">7 dias</button></div>`
+      : `<select onchange="UI.finMes=this.value;navegar('financeiro')">${ultimosMeses(12).map(m => `<option value="${m}" ${UI.finMes===m?'selected':''}>${nomeMes(m)}</option>`).join('')}</select>`}
+      <button class="btn claro peq" onclick="exportarMes()">${ic('lista')} Baixar planilha</button>
+    </div>
+    <div class="kpis" id="f-kpi"></div>
+    <div class="grade" style="margin-top:16px">
+      <div class="card s6" id="f-fech"></div>
+      <div class="card s6"><h3>${ic('vendas')} Despesas ${per ? 'do período' : 'do mês'} <span class="dir" id="f-desp-tot"></span></h3>
+        <div class="formDesp">
+          <label class="campo"><span>Data</span><input id="dData" type="date" value="${!per && UI.finMes !== mesAtual() ? UI.finMes + '-01' : hojeISO()}"></label>
+          <label class="campo"><span>Categoria</span><select id="dCat">${CATEGORIAS.map(c => `<option>${c}</option>`).join('')}</select></label>
+          <label class="campo larga"><span>Descrição</span><input id="dDesc" placeholder="Ex.: conta de luz de novembro" maxlength="120"></label>
+          <label class="campo"><span>Valor (R$)</span><input id="dValor" inputmode="decimal" placeholder="0,00"></label>
+          <button class="btn" onclick="addDespesa()">Lançar despesa</button>
+        </div>
+        <div class="lista" id="f-desp"></div>
+      </div>
+      <div class="card s12" id="f-man"></div>
+      <div class="card s8" id="f-dias"></div>
+      <div class="card s4" id="f-cfg"></div>
+    </div>`;
+  },
+  fill(){
+    const c = calcAtual(), per = UI.finModo === 'periodo';
+    if (!c){ set('f-kpi', ''); set('f-fech', '<div class="vazio">Carregando as vendas do período…</div>'); return; }
+    set('f-kpi', [
+      kpi('Total arrecadado', {t:brl(c.total)}, `${c.r.vendas + c.man.length} vendas · ${c.r.garrafoes + c.gMan} garrafões`),
+      kpi('Entradas PIX', {t:brl(c.fatPix)}, `${c.r.vendas} vendas · ${c.r.garrafoes} garrafões`),
+      kpi('Entradas manuais', {t:brl(c.fatMan)}, `${c.gMan} garrafões × ${brl(finCfg('valor_manual'))}`),
+      kpi('Despesas', {t:brl(c.despT)}, `${c.desp.length} lançamento(s)`)
+    ].join(''));
+
+    const fz = !per && S.fin.fechamentos[c.m];
+    const mudou = fz && (c2(fz.total_arrecadado) !== c.total || c2(fz.despesas) !== c.despT || N(fz.pct_vision) !== c.pct);
+    const L = (a, b, cls='') => `<div class="linha ${cls}"><span>${a}</span><b class="num">${b}</b></div>`;
+    set('f-fech', `<h3>${ic('moeda')} ${per ? 'Relatório' : 'Fechamento de ' + nomeMes(c.m)} <span class="dir">${per ? '' : fz ? '<span class="tag ok">fechado</span>' : '<span class="tag neu">aberto</span>'}</span></h3>
+      ${per ? `<p class="sub" style="margin-bottom:6px">${esc(c.rot)}</p>` : ''}
+      ${L(`Entradas PIX <small class="sub">(${c.r.vendas} vendas)</small>`, brl(c.fatPix))}
+      ${L(`Entradas manuais <small class="sub">(${c.gMan} × ${brl(finCfg('valor_manual'))})</small>`, brl(c.fatMan))}
+      ${c.excl.length ? L(`<span style="color:var(--err)">Excluídas pela administração Vísion <small>(${c.excl.length} liberação(ões), ${c.excl.reduce((a,t) => a + garrafoesManual(t), 0)} garrafões)</small></span>`, `<s style="color:var(--err)">${brl(c.excl.reduce((a,t) => a + garrafoesManual(t), 0) * finCfg('valor_manual'))}</s>`) : ''}
+      ${L('<b>Total arrecadado</b>', brl(c.total), 'forte')}
+      ${L('(−) Despesas', '− ' + brl(c.despT))}
+      ${L(`<b>Lucro ${per ? 'do período' : 'do mês'}</b>`, `<span style="color:${c.lucro < 0 ? 'var(--err)' : 'var(--ok)'}">${brl(c.lucro)}</span>`, 'forte')}
+      ${L(`<b>Participação Vísion (${c.pct}%)</b>`, brl(c.vision), 'destaque')}
+      ${L(`Fica com o ponto (${100 - c.pct}%)`, brl(c.ponto))}
+      ${per && c.desp.length ? '<p class="sub" style="margin-top:8px">Despesas contam pelo dia lançado (sem hora).</p>' : ''}
+      ${c.lucro < 0 ? '<p class="sub" style="color:var(--err);margin-top:8px">As despesas passaram do arrecadado: não há participação.</p>' : ''}
+      ${c.pend ? `<p class="sub" style="color:var(--alrt);margin-top:8px">${c.pend} pagamento(s) PIX aguardando a sua decisão não entram na conta até serem liberados.</p>` : ''}
+      ${fz ? `<p class="sub" style="margin-top:10px">Fechado em ${dataHora(N(fz.fechado_em))} por ${esc(fz.fechado_por)} · Vísion: <b>${brl(fz.participacao_vision)}</b></p>` : ''}
+      ${mudou ? `<p class="sub" style="color:var(--alrt);margin-top:6px">Os números mudaram depois do fechamento (era ${brl(fz.total_arrecadado)} arrecadado e ${brl(fz.despesas)} de despesas).</p>` : ''}
+      ${per ? '' : `<button class="btn ${fz && !mudou ? 'claro' : 'verde'} larg" style="margin-top:12px" onclick="fecharMes()">${fz ? 'Refazer fechamento' : 'Fechar o mês'}</button>`}`);
+
+    set('f-desp-tot', brl(c.despT));
+    set('f-desp', c.desp.length ? c.desp.map(d => `<div class="item">
+        <div class="ico" style="background:#e0582b">${esc(d.categoria).slice(0,3).toUpperCase()}</div>
+        <div class="meio"><b>${esc(d.descricao)}</b><small>${dataBR(d.data)} · ${esc(d.categoria)} · ${esc(d.por||'')}</small></div>
+        <div class="valor num">− ${brl(d.valor)}<small><button class="lnk" onclick="apagarDespesa('${esc(d._k)}')">apagar</button></small></div></div>`).join('')
+      : '<div class="vazio">Nenhuma despesa lançada</div>');
+
+    const vmF = finCfg('valor_manual');
+    const listaMan = c.man.map(x => ({...x, ex:null}))
+      .concat(c.excl.map(t => ({ _k:t.id, fonte:'maquina', ts:N(t.processado_em), garrafoes:garrafoesManual(t), valor_total:c2(garrafoesManual(t) * vmF), por:t.autorizado_por || '', ex:S.fin.excluidos[t.id] })))
+      .concat(Object.entries(S.fin.manuais).filter(([k,x]) => x && x.tipo === 'avulsa' && x.cancelado && x.motivo_cancelamento === 'retirada pelo painel' && N(x.ts) >= c.ini && N(x.ts) < c.fim)
+        .map(([k,x]) => ({ _k:k, fonte:'avulsa', ts:N(x.ts), garrafoes:N(x.garrafoes), valor_total:N(x.valor_total), por:x.por || '', ex:{em:x.cancelado_em, por:x.cancelado_por} })))
+      .sort((a,b) => b.ts - a.ts);
+    set('f-man', `<h3>${ic('garrafa')} Entradas manuais <span class="dir"><button class="btn claro peq" onclick="registrarAvulsa()">+ Registrar à mão</button></span></h3>
+      <p class="sub" style="margin-bottom:8px">Toda liberação manual que a máquina gravou no Firebase conta ${brl(finCfg('valor_manual'))} por garrafão, venha deste painel ou do antigo.</p>
+      ${c.excl.length ? `<p class="sub" style="margin-bottom:8px;color:var(--err)">${c.excl.length} liberação(ões) excluída(s) pela administração Vísion neste período: aparecem riscadas e não somam.</p>` : ''}
+      <div class="lista">${listaMan.length ? listaMan.slice(0, UI.limite).map(x => `<div class="item${x.ex ? ' excl' : ''}">
+        <div class="ico" style="background:${MEIOS.manual.c}">${N(x.garrafoes)}×</div>
+        <div class="meio"><b>${N(x.garrafoes) === 1 ? '1 garrafão' : N(x.garrafoes) + ' garrafões'}</b><small>${dataHora(N(x.ts))} · ${x.fonte === 'avulsa' ? 'registrada à mão' : 'gravada pela máquina'}${x.por ? ' · ' + esc(x.por) : ''}</small>
+          ${x.ex ? `<small style="color:var(--err)">Liberado, mas excluído pela administração Vísion em ${dataHora(N(x.ex.em))}${x.ex.por ? ' por ' + esc(x.ex.por) : ''}</small>` : ''}</div>
+        <div class="valor num">${x.ex ? `<s>${brl(x.valor_total)}</s>` : brl(x.valor_total)}<small>${x.ex
+          ? (x.fonte === 'maquina' ? `<button class="lnk" style="color:var(--azul)" onclick="devolverManual('${esc(x._k)}')">voltar a contar</button>` : TAG_EXCL)
+          : `<button class="lnk" onclick="apagarManual('${esc(x._k)}','${x.fonte}')">tirar</button>`}</small></div></div>`).join('')
+      : '<div class="vazio">Nenhuma entrada manual no período</div>'}</div>
+      ${listaMan.length > UI.limite ? `<button class="btn claro larg" style="margin-top:12px" onclick="UI.limite+=60;PG.financeiro.fill()">Mostrar mais</button>` : ''}`);
+
+    const porHoraP = c.fim - c.ini <= 2*86400, passo = porHoraP ? 3600 : 86400, linhas = [];
+    let d0 = porHoraP ? c.ini - (c.ini % 3600) : inicioDiaDe(c.ini);
+    for (let d = d0; d < Math.min(c.fim, agora() + 60); d += passo){
+      const di = porHoraP ? d : inicioDiaDe(d), df = di + passo;
+      const pix = resumo(c.tr.filter(t => N(t.processado_em) >= Math.max(di, c.ini) && N(t.processado_em) < Math.min(df, c.fim))).fat;
+      const man = c.man.filter(x => N(x.ts) >= di && N(x.ts) < df).reduce((a,x) => a + N(x.valor_total), 0);
+      linhas.push({di, pix, man});
+    }
+    const rot = x => porHoraP ? dataCurta(x.di) + ' ' + hora(x.di) : dataCurta(x.di);
+    set('f-dias', `<h3>${ic('vendas')} ${porHoraP ? 'Por hora' : 'Por dia'}</h3>
+      ${barras(linhas.map((x,i) => ({v:x.pix + x.man, r: i % (porHoraP ? 4 : 5) === 0 ? (porHoraP ? hora(x.di) : String(new Date(x.di*1000).getDate())) : '', t:`${rot(x)}: PIX ${brl(x.pix)} · manual ${brl(x.man)}`})))}
+      <table class="tab"><thead><tr><th>${porHoraP ? 'Hora' : 'Dia'}</th><th>PIX</th><th>Manual</th><th>Total</th></tr></thead><tbody>
+      ${linhas.filter(x => x.pix || x.man).reverse().map(x => `<tr><td>${rot(x)}</td><td>${brl(x.pix)}</td><td>${brl(x.man)}</td><td><b>${brl(x.pix + x.man)}</b></td></tr>`).join('') || '<tr><td colspan="4" class="vazio">Sem vendas</td></tr>'}
+      </tbody></table>`);
+
+    set('f-cfg', `<h3>${ic('ajuste')} Regras da conta</h3>
+      <label class="campo"><span>Valor de cada garrafão manual (R$)</span><input id="fVm" inputmode="decimal" value="${String(finCfg('valor_manual')).replace('.', ',')}"></label>
+      <label class="campo"><span>Participação Vísion (% do lucro)</span><input id="fPct" inputmode="decimal" value="${String(finCfg('pct_vision')).replace('.', ',')}"></label>
+      <p class="sub" style="margin-bottom:10px">O valor manual é aplicado a todas as liberações gravadas pela máquina (meses já fechados guardam o valor do fechamento).</p>
+      <button class="btn claro larg" onclick="salvarFinCfg()">Salvar regras</button>`);
+  }
+};
+function inicioDiaDe(ts){ const d = new Date(ts*1000); d.setHours(0,0,0,0); return Math.floor(d/1000); }
+
 /* ---------------- VENDAS ---------------- */
 PG.vendas = {
   shell: () => `
@@ -874,8 +1375,9 @@ PG.vendas = {
       <p class="sub" style="margin-bottom:8px">Pagamentos que não liberaram água automaticamente. Libere a água manualmente ou devolva o dinheiro.</p>
       <div class="lista">${pend.map(itemVenda).join('')}</div></div>` : '');
 
+    const manP = manuaisEntre(ini, fim), fMP = manP.reduce((a,x) => a + N(x.valor_total), 0);
     set('v-kpi', [
-      kpi('Faturamento ' + nomeP, {t:brl(r.fat)}),
+      kpi('Arrecadado ' + nomeP, {t:brl(r.fat + fMP)}, `PIX ${brl(r.fat)} · manual ${brl(fMP)}`),
       kpi('Vendas', {t:r.vendas}),
       kpi('Garrafões vendidos', {t:r.garrafoes}, `${r.manuais} liberado(s) manualmente`),
       kpi('Estornos', {t:brl(r.estornado)}, `${r.nEstornos} estorno(s)`)
@@ -897,12 +1399,14 @@ function detalheVenda(id){
   const L = (a, b) => b === undefined || b === '' || b === null ? '' : `<div class="linha"><span>${a}</span><b>${b}</b></div>`;
   let acoes = '';
   if (t.status === 'aguardando_autorizacao' && !S.fila[id] && m !== 'manual')
-    acoes = `<div class="acoes"><button class="btn verde" onclick="fecharModal();liberarUm()">Liberar água</button><button class="btn verm" onclick="estornar('${esc(id)}')">Devolver dinheiro</button></div>`;
+    acoes = `<div class="acoes"><button class="btn verde" onclick="fecharModal();liberarUm('${esc(id)}')">Liberar água</button><button class="btn verm" onclick="estornar('${esc(id)}')">Devolver dinheiro</button></div>`;
   abrirModal(`<h3><span class="tag" style="background:${MEIOS[m].c};color:#fff">${MEIOS[m].n}</span> ${m==='manual'?'Liberação manual':brl(t.valor)}<button onclick="fecharModal()">×</button></h3>
-    <div style="margin:6px 0 12px">${tagStatus(t.status)}</div>
+    <div style="margin:6px 0 12px">${tagStatus(t.status)} ${exclusaoDe(t) ? TAG_EXCL : ''}</div>
     ${L('Pagamento', esc(id))}
     ${L('Motivo', esc(motivo(t.motivo)))}
-    ${L('Garrafões', N(t.garrafoes) || 1)}
+    ${L('Garrafões', m === 'manual' ? garrafoesManual(t) : (N(t.garrafoes) || 1))}
+    ${m === 'manual' ? L('Valor na conta', exclusaoDe(t) ? `<s>${brl(garrafoesManual(t) * finCfg('valor_manual'))}</s> R$ 0,00` : brl(garrafoesManual(t) * finCfg('valor_manual'))) : ''}
+    ${exclusaoDe(t) ? `<div class="alerta err" style="margin:10px 0">${ic('alerta')}<span>Liberado, mas <b>excluído da conta pela administração Vísion</b> em ${dataHora(N(exclusaoDe(t).em))}${exclusaoDe(t).por ? ' por ' + esc(exclusaoDe(t).por) : ''}.</span></div>` : ''}
     ${L('Pago em', t.data_pagamento_utc ? dataHora(N(t.data_pagamento_utc)) : '')}
     ${L('Processado em', dataHora(N(t.processado_em)))}
     ${N(t.minutos_atraso) > 0 ? L('Atraso', t.minutos_atraso + ' min') : ''}
@@ -1145,6 +1649,8 @@ function iniciarFirebase(){
     ref('/fila_estornos').on('value', s => { S.fila = s.val() || {}; desenhar(); }, () => {});
     ref('/developer').on('value', s => { S.dev = s.val() || {}; desenhar(); }, () => {});
     ref('/webhook_pagamentos').on('value', s => { S.wh = s.val() || {}; desenhar(); }, () => {});
+    ref('/financeiro').on('value', s => { const v = s.val() || {};
+      S.fin = { manuais:v.manuais||{}, despesas:v.despesas||{}, fechamentos:v.fechamentos||{}, config:v.config||{}, excluidos:v.excluidos||{} }; desenhar(); }, erroLeitura);
     lerLista(ref('/logs/esp').limitToLast(80), 'esp');
     lerLista(ref('/logs/api').limitToLast(80), 'api');
     lerLista(ref('/logs/mp_api').limitToLast(80), 'mp_api');
@@ -1210,6 +1716,17 @@ function iniciarDemo(){
     heap_livre:139296, heap_bloco_max:77812, uptime_seg:18320, estornos_hora:0, estornos_dia:1, entregas_dia:23, freio_ativo:false, modo_simulacao_aplicado:false, liberar_ate_aplicado:180, janela_estorno_aplicada:60, liberar_apos_voltar_aplicado:true, operacional_desde:t0-18320};
   S.logs.esp = [{timestamp:t0-95, nivel:'info', mensagem:'Venda de 3 garrafões — '+pid}, {timestamp:t0-3600, nivel:'info', mensagem:'Bomba ligada — manual'}, {timestamp:t0-7100, nivel:'warn', mensagem:'Pedido encerrado: 1 de 2'}];
   S.logs.conexao = [{inicio:t0-50000, fim:t0-49940, duracao_seg:60, motivo:'roteador reiniciou'}];
+  S.cfg.valor = 3; S.fin.config = {valor_manual:3, pct_vision:20};
+  for (let d = 0; d < 30; d++) for (let i = 0; i < 1 + Math.floor(rnd()*4); i++){
+    const ts = inicioDia(d) + 7*3600 + Math.floor(rnd() * 12*3600); if (ts > t0) continue;
+    const g = rnd() < .3 ? 2 + Math.floor(rnd()*3) : 1;
+    const id = (g > 1 ? 'manual_painel_' : 'manual_') + ts;
+    S.trans[id] = {id, valor: g > 1 ? 3*g : 0, status:'liberado', origem: g > 1 ? 'online' : 'manual_dash', motivo: g > 1 ? 'multi_garrafoes' : 'manual', processado_em:ts, garrafoes: g > 1 ? g : 4, autorizado_por: g > 1 ? undefined : 'janaina@visionagua'};
+  }
+  const mA = mesAtual(), mP = ultimosMeses(2)[1];
+  S.fin.despesas = { d1:{data:mA+'-05', categoria:'Energia', descricao:'Conta de luz', valor:142.37, por:'dono@visionagua', criado_em:t0},
+    d2:{data:mA+'-10', categoria:'Filtros e insumos', descricao:'Troca do refil', valor:89.9, por:'dono@visionagua', criado_em:t0},
+    d3:{data:mP+'-08', categoria:'Manutenção', descricao:'Troca da boia', valor:35, por:'dono@visionagua', criado_em:t0} };
   S.carregado = true;
   setInterval(() => { S.st.ultimo_heartbeat = agora(); }, 3000);
   navegar(UI.pag);
