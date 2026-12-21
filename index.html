@@ -2,264 +2,1226 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#07111f">
-<title>VISION ÁGUA | Janaína</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a7ea8">
+<title>Vísion Água — Painel Janaína</title>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.7.0/firebase-app-compat.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.7.0/firebase-auth-compat.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.7.0/firebase-database-compat.min.js"></script>
 <style>
-:root{--bg:#07111f;--panel:#0d1a2b;--panel2:#101f32;--line:#1e3046;--text:#edf4fc;--muted:#8fa3ba;--blue:#3688f5;--cyan:#41c4d9;--green:#28c58b;--yellow:#f2b84b;--red:#f16b72;--radius:16px}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:0}.shell{display:flex;min-height:100vh}.side{width:252px;background:#091524;border-right:1px solid var(--line);padding:24px 15px;position:fixed;inset:0 auto 0 0;z-index:5;display:flex;flex-direction:column}.brand{padding:4px 12px 26px}.brand b{font:800 19px Manrope;letter-spacing:1.6px}.brand span{display:block;color:var(--muted);font-size:11px;letter-spacing:2px;margin-top:5px}.machine{margin:0 5px 22px;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}.machine strong{display:block;font-size:14px}.machine small{color:var(--muted)}.navlabel{font-size:10px;color:#71869e;letter-spacing:1.6px;padding:12px 12px 8px}.nav button{display:flex;gap:12px;align-items:center;width:100%;padding:11px 13px;margin:2px 0;border-radius:10px;background:transparent;color:#a9bbce;text-align:left;font-size:13px}.nav button.active,.nav button:hover{background:#142944;color:white}.nav .ico{width:19px;text-align:center;color:#6daaf8}.sidefoot{margin-top:auto;padding:12px;color:#7489a2;font-size:11px;line-height:1.6}.main{margin-left:252px;width:calc(100% - 252px);padding:25px 30px 50px;max-width:1600px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:25px}.eyebrow{font-size:11px;color:var(--cyan);letter-spacing:1.8px;text-transform:uppercase}.top h1{font:700 24px Manrope;margin:5px 0 0}.topright{display:flex;align-items:center;gap:10px}.pill{border:1px solid var(--line);background:var(--panel);border-radius:30px;padding:8px 12px;font-size:12px;color:var(--muted)}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:7px}.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:15px}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;min-width:0}.stathead{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.statvalue{font:800 25px Manrope;margin:12px 0 5px;letter-spacing:-.6px}.statfoot{font-size:11px;color:#8297ae}.staticon{width:32px;height:32px;border-radius:10px;background:#142d4b;display:grid;place-items:center;color:#78b5ff}.two{grid-template-columns:1.4fr 1fr;margin-bottom:15px}.three{grid-template-columns:repeat(3,1fr);margin-bottom:15px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.sectionhead h2{font:700 15px Manrope;margin:0}.muted{color:var(--muted)}.small{font-size:11px}.statusgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.statusbox{padding:12px;border-radius:11px;background:var(--panel2);border:1px solid #1a2c40}.statusbox span{display:block;font-size:11px;color:var(--muted);margin-bottom:7px}.statusbox b{font-size:14px}.good{color:var(--green)}.warn{color:var(--yellow)}.bad{color:var(--red)}.bar{height:9px;background:#1b2d42;border-radius:20px;overflow:hidden;margin:13px 0 7px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:20px}.tankrow{display:flex;justify-content:space-between;align-items:end}.tankbig{font:800 30px Manrope}.actions{display:flex;flex-wrap:wrap;gap:8px}.btn{padding:10px 13px;border-radius:9px;background:#1b3554;color:#dcecff;font-size:12px;font-weight:700;border:1px solid #2b4b70}.btn.primary{background:var(--blue);border-color:var(--blue);color:white}.btn.danger{background:#48252d;border-color:#71323d;color:#ffb5b9}.btn.ghost{background:transparent;border-color:var(--line);color:var(--muted)}.btn:disabled{opacity:.45;cursor:not-allowed}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:11px;color:var(--muted)}.field input,.field select{background:#091625;color:var(--text);border:1px solid #263b53;border-radius:9px;padding:10px 11px;min-width:0;width:100%;outline:none}.field input:focus,.field select:focus{border-color:var(--blue)}.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.formgrid.twofields{grid-template-columns:repeat(2,minmax(0,1fr))}.formactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}th{text-align:left;color:#91a7bf;background:#102036;font-weight:600}td,th{padding:11px 12px;border-bottom:1px solid #1a2b40}td{color:#d6e2ef}tr:last-child td{border-bottom:0}.tag{padding:4px 8px;border-radius:20px;font-size:10px;background:#1b3554;color:#9fc8ff}.tag.green{background:#123b32;color:#76e1b8}.tag.red{background:#44242d;color:#ff9da4}.tag.yellow{background:#44371f;color:#f5cf79}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}.tab{padding:9px 12px;border-radius:9px;background:transparent;color:var(--muted);font-size:12px}.tab.active{background:#173354;color:white}.page{display:none}.page.active{display:block}.notice{padding:12px 14px;border-radius:11px;border:1px solid #5d4826;background:#2c2518;color:#eacb88;font-size:12px;line-height:1.5;margin-bottom:15px}.login{position:fixed;inset:0;background:rgba(3,9,17,.96);display:grid;place-items:center;z-index:20;padding:20px}.loginbox{width:min(410px,100%);padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:18px}.loginbox h2{font:800 22px Manrope;margin:8px 0}.loginbox p{color:var(--muted);font-size:13px;line-height:1.6}.loginbox .field{margin:13px 0}.toast{position:fixed;right:22px;bottom:22px;padding:13px 16px;background:#17334d;border:1px solid #315574;border-radius:11px;z-index:30;font-size:12px;display:none;max-width:360px}.empty{padding:24px;text-align:center;color:var(--muted);font-size:12px}.mobilemenu{display:none}.chart{height:180px;width:100%;display:block}.legend{display:flex;gap:14px;font-size:11px;color:var(--muted)}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--blue)}
-@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.three{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:720px){.side{transform:translateX(-100%);transition:.2s;width:260px}.side.open{transform:translateX(0)}.main{margin:0;width:100%;padding:18px 14px 35px}.mobilemenu{display:inline-flex}.top h1{font-size:20px}.topright .pill:nth-child(2){display:none}.stats{gap:9px}.card{padding:14px}.statvalue{font-size:21px}.three{grid-template-columns:1fr}.formgrid,.formgrid.twofields{grid-template-columns:1fr 1fr}.statusgrid{gap:8px}.top{align-items:flex-start}.topright{padding-top:4px}.hideMobile{display:none}}
+:root{
+  --azul:#0a7ea8;--azul2:#075c7c;--azulC:#e5f4fa;
+  --ok:#0e9466;--okC:#e2f5ec;
+  --alrt:#b86e00;--alrtC:#fff3dd;
+  --err:#d23c3c;--errC:#fde9e9;
+  --fundo:#f2f5f8;--card:#fff;--txt:#13212c;--sub:#5d6d7a;--borda:#e2e8ed;
+  --raio:16px;--sombra:0 1px 2px rgba(15,40,60,.05),0 6px 18px rgba(15,40,60,.05);
+  --lat:236px;--abas:64px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--fundo);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+svg.ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- login ---------- */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,#0a7ea8,#05445d)}
+.cxLogin{background:#fff;border-radius:22px;padding:30px 24px;width:100%;max-width:380px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.cxLogin h1{font-size:22px;color:var(--azul2);margin:10px 0 2px}
+.cxLogin p{color:var(--sub);font-size:14px;margin-bottom:20px}
+.campo{display:block;margin-bottom:12px}
+.campo span{display:block;font-size:13px;color:var(--sub);margin-bottom:5px;font-weight:600}
+.campo input,.campo select{width:100%;padding:12px 14px;border:1.5px solid var(--borda);border-radius:12px;background:#fff;outline:none}
+.campo input:focus,.campo select:focus{border-color:var(--azul)}
+.erroLogin{background:var(--errC);color:var(--err);padding:10px 12px;border-radius:10px;font-size:14px;margin-bottom:12px}
+
+/* ---------- estrutura ---------- */
+.lateral{position:fixed;inset:0 auto 0 0;width:var(--lat);background:#fff;border-right:1px solid var(--borda);display:flex;flex-direction:column;padding:18px 12px;z-index:20}
+.marca{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.marca b{font-size:17px;color:var(--azul2);letter-spacing:.2px}
+.marca small{display:block;color:var(--sub);font-size:12px}
+.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(150deg,#22b4e6,#0a7ea8);display:grid;place-items:center;color:#fff;flex:none}
+.logo svg{width:20px;height:20px;fill:#fff;stroke:none}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:12px;color:var(--sub);font-weight:600;margin-bottom:2px}
+.nav button:hover{background:var(--fundo)}
+.nav button.ativo{background:var(--azulC);color:var(--azul2)}
+.nav .cont{margin-left:auto;background:var(--alrt);color:#fff;border-radius:20px;font-size:11px;padding:1px 7px}
+.lateral .rodape{margin-top:auto;font-size:12px;color:var(--sub);padding:8px}
+.lateral .rodape button{color:var(--err);font-weight:600;margin-top:6px}
+.principal{margin-left:var(--lat);min-height:100vh}
+.topo{position:sticky;top:0;z-index:15;background:rgba(242,245,248,.92);backdrop-filter:blur(8px);display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid transparent}
+.topo h2{font-size:20px}
+.topo .marcaMob{display:none}
+.pilula{margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--borda);padding:7px 12px;border-radius:30px;font-size:13px;font-weight:600;white-space:nowrap}
+.ponto{width:9px;height:9px;border-radius:50%;background:#9aa7b1;flex:none}
+.ponto.on{background:var(--ok);box-shadow:0 0 0 4px var(--okC)}
+.ponto.off{background:var(--err);box-shadow:0 0 0 4px var(--errC)}
+main{padding:6px 24px 40px;max-width:1320px}
+.abas{display:none}
+
+/* ---------- cartões ---------- */
+.grade{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.s12{grid-column:span 12}.s8{grid-column:span 8}.s7{grid-column:span 7}.s6{grid-column:span 6}.s5{grid-column:span 5}.s4{grid-column:span 4}.s3{grid-column:span 3}
+.card{background:var(--card);border-radius:var(--raio);box-shadow:var(--sombra);border:1px solid var(--borda);padding:18px}
+.card h3{font-size:15px;display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.card h3 .dir{margin-left:auto;font-size:12px;color:var(--sub);font-weight:500}
+.sub{color:var(--sub);font-size:13px}
+.sep{height:1px;background:var(--borda);margin:16px 0}
+.linha{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--borda);font-size:14px}
+.linha:last-child{border-bottom:0}
+.linha span:first-child{color:var(--sub)}
+.linha b{font-weight:600;text-align:right}
+
+.alertas{display:flex;flex-direction:column;gap:8px;padding:0 24px;max-width:1320px}
+.alertas:empty{display:none}
+.alerta{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;font-size:14px;font-weight:500}
+.alerta.err{background:var(--errC);color:#9b2020}
+.alerta.alrt{background:var(--alrtC);color:#7a4a00}
+.alerta.info{background:var(--azulC);color:var(--azul2)}
+.alerta button{margin-left:auto;font-weight:700;text-decoration:underline;white-space:nowrap}
+.alertas+main{padding-top:14px}
+
+/* ---------- botões ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:12px;background:var(--azul);color:#fff;font-weight:700;transition:transform .08s,filter .15s;min-height:46px}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:scale(.98)}
+.btn.verde{background:var(--ok)}
+.btn.verm{background:var(--err)}
+.btn.claro{background:var(--fundo);color:var(--txt);border:1px solid var(--borda)}
+.btn.contorno{background:#fff;color:var(--azul2);border:1.5px solid var(--azul)}
+.btn.peq{min-height:36px;padding:7px 12px;font-size:13px;border-radius:10px}
+.btn.larg{width:100%}
+.btn:disabled{opacity:.42;cursor:not-allowed;filter:none;transform:none}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ---------- switch ---------- */
+.sw{position:relative;width:56px;height:32px;border-radius:32px;background:#cbd5dd;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .2s}
+.sw.on{background:var(--ok)}
+.sw.on::after{transform:translateX(24px)}
+
+/* ---------- controle ---------- */
+.sistema{display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;background:var(--fundo)}
+.sistema.on{background:var(--okC)}
+.sistema.off{background:var(--errC)}
+.sistema b{font-size:16px;display:block}
+.sistema .sw{margin-left:auto}
+.bomba{display:flex;align-items:center;gap:16px;margin:16px 0}
+.circ{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:var(--fundo);color:var(--sub);flex:none;position:relative;overflow:hidden;border:3px solid var(--borda)}
+.circ svg{width:32px;height:32px;position:relative;z-index:1}
+.circ.ativa{color:#fff;border-color:var(--azul);background:var(--azulC)}
+.circ.ativa::before{content:"";position:absolute;left:-20%;right:-20%;bottom:0;height:var(--n,50%);background:var(--azul);border-radius:40% 45% 0 0;animation:onda 2.2s linear infinite}
+@keyframes onda{0%{transform:translateX(-6%)}50%{transform:translateX(6%)}100%{transform:translateX(-6%)}}
+.bomba .tit{font-size:18px;font-weight:700}
+.bomba .cron{font-size:30px;font-weight:800;color:var(--azul2);line-height:1.1}
+.passo{display:flex;align-items:center;gap:8px}
+.passo button{width:46px;height:46px;border-radius:12px;background:var(--fundo);border:1px solid var(--borda);font-size:20px;font-weight:700;color:var(--azul2)}
+.passo button:active{background:var(--azulC)}
+.passo .val{flex:1;text-align:center;font-size:30px;font-weight:800;min-width:90px}
+.passo .val small{font-size:15px;color:var(--sub);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{padding:6px 12px;border-radius:20px;background:var(--fundo);border:1px solid var(--borda);font-size:13px;font-weight:600}
+.chip.ativo{background:var(--azul);border-color:var(--azul);color:#fff}
+.aplicado{font-size:13px;margin-top:10px;display:flex;align-items:center;gap:6px}
+.aplicado.ok{color:var(--ok)}
+.aplicado.esp{color:var(--alrt)}
+.rotulo{font-size:13px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+
+/* ---------- multigarrafões ---------- */
+.garrafas{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.garrafa{width:34px;height:46px;border-radius:8px 8px 10px 10px;border:2.5px solid #b7c4ce;position:relative;overflow:hidden;background:#fff}
+.garrafa::before{content:"";position:absolute;top:-6px;left:9px;width:11px;height:8px;border:2.5px solid #b7c4ce;border-radius:3px;background:#fff}
+.garrafa i{position:absolute;left:0;right:0;bottom:0;background:var(--azul)}
+.garrafa.feito{border-color:var(--ok)}
+.garrafa.feito i{background:var(--ok);height:100%}
+.garrafa.atual{border-color:var(--azul)}
+.garrafa.atual i{height:55%;animation:enche 1.6s ease-in-out infinite alternate}
+@keyframes enche{from{height:35%}to{height:80%}}
+.garrafa b{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.garrafa.fila b{color:var(--sub);text-shadow:none}
+.resumoMulti{background:var(--fundo);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--sub);margin:12px 0}
+.resumoMulti b{color:var(--txt)}
+
+/* ---------- indicadores ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.kpi{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);padding:16px;box-shadow:var(--sombra)}
+.kpi small{display:block;color:var(--sub);font-size:13px;font-weight:600}
+.kpi b{display:block;font-size:26px;font-weight:800;margin:4px 0 2px;letter-spacing:-.3px}
+.kpi em{font-style:normal;font-size:12px;color:var(--sub)}
+.kpi em.sobe{color:var(--ok)}.kpi em.desce{color:var(--err)}
+.meios{display:flex;height:12px;border-radius:12px;overflow:hidden;background:var(--fundo);margin:6px 0 12px}
+.meios i{display:block;height:100%}
+.legenda{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.legenda div{display:flex;align-items:center;gap:8px;font-size:13px}
+.legenda s{width:10px;height:10px;border-radius:3px;flex:none}
+.legenda b{margin-left:auto}
+
+/* ---------- gráfico ---------- */
+.barras{display:flex;align-items:flex-end;gap:3px;height:170px;padding-top:10px}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.bcol .bv{width:100%;max-width:26px;border-radius:5px 5px 2px 2px;background:var(--azul);min-height:2px;transition:height .3s}
+.bcol .bv.zero{background:var(--borda)}
+.bcol span{font-size:10px;color:var(--sub);margin-top:5px;height:13px;white-space:nowrap}
+
+/* ---------- reservatório ---------- */
+.resv{display:flex;gap:18px;align-items:center}
+.tanque{width:92px;height:140px;border:3px solid #9fb1be;border-radius:12px 12px 16px 16px;position:relative;overflow:hidden;background:#f7fafc;flex:none}
+.tanque i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#36b6e3,#0a7ea8);transition:height .6s}
+.tanque i.alerta{background:linear-gradient(#f5b748,#c77a00)}
+.tanque i.critico{background:linear-gradient(#f07a7a,#c42f2f)}
+.tanque b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:800;color:#0d2a3a;text-shadow:0 0 6px #fff}
+.resv .info{flex:1;min-width:0}
+.resv .grande{font-size:24px;font-weight:800}
+
+/* ---------- listas ---------- */
+.lista{display:flex;flex-direction:column}
+.item{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--borda);cursor:pointer}
+.item:last-child{border-bottom:0}
+.item:hover{background:#fafcfd}
+.item .ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;flex:none}
+.item .meio{flex:1;min-width:0}
+.item .meio b{display:block;font-size:14px}
+.item .meio small{color:var(--sub);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .valor{text-align:right;font-weight:700;white-space:nowrap}
+.item .valor small{display:block;font-weight:500}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.tag.ok{background:var(--okC);color:var(--ok)}
+.tag.alrt{background:var(--alrtC);color:var(--alrt)}
+.tag.err{background:var(--errC);color:var(--err)}
+.tag.neu{background:var(--fundo);color:var(--sub)}
+.tag.azul{background:var(--azulC);color:var(--azul2)}
+.vazio{text-align:center;color:var(--sub);padding:28px 10px;font-size:14px}
+
+/* ---------- filtros ---------- */
+.filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--borda);border-radius:12px;padding:3px}
+.seg button{padding:8px 14px;border-radius:9px;font-weight:600;font-size:14px;color:var(--sub)}
+.seg button.ativo{background:var(--azul);color:#fff}
+.filtros select,.filtros input{padding:9px 12px;border:1px solid var(--borda);border-radius:12px;background:#fff;min-height:42px}
+.filtros input{flex:1;min-width:160px}
+
+/* ---------- tabelas ---------- */
+.tabela{width:100%;border-collapse:collapse;font-size:13.5px}
+.tabela th{text-align:left;color:var(--sub);font-weight:600;font-size:12px;padding:8px 6px;border-bottom:1px solid var(--borda)}
+.tabela td{padding:9px 6px;border-bottom:1px solid var(--borda);vertical-align:top}
+.rolar{overflow-x:auto}
+
+/* ---------- logs ---------- */
+.log{display:flex;gap:10px;padding:9px 2px;border-bottom:1px solid var(--borda);font-size:13.5px}
+.log time{color:var(--sub);font-size:12px;white-space:nowrap;min-width:92px}
+.log .txt{flex:1;min-width:0;word-break:break-word}
+.log .kv{color:var(--sub);font-size:12px}
+
+/* ---------- ajustes ---------- */
+.cfg{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--borda)}
+.cfg:last-child{border-bottom:0}
+.cfg .nome{flex:1;min-width:0}
+.cfg .nome b{display:block;font-size:14.5px}
+.cfg .nome small{color:var(--sub);font-size:12.5px;display:block}
+.cfg .nome .ap{font-size:12px;margin-top:2px}
+.cfg .nome .ap.ok{color:var(--ok)}.cfg .nome .ap.esp{color:var(--alrt)}
+.cfg input[type=number]{width:120px;padding:10px 12px;border:1.5px solid var(--borda);border-radius:11px;text-align:right;background:#fff}
+.cfg input.sujo{border-color:var(--alrt);background:var(--alrtC)}
+.cfg .suf{font-size:13px;color:var(--sub);width:22px}
+.barraSalvar{position:sticky;bottom:12px;margin-top:16px;background:var(--txt);color:#fff;border-radius:16px;padding:12px 14px 12px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.barraSalvar span{flex:1;font-weight:600}
+
+/* ---------- modal / toast ---------- */
+.fundoModal{position:fixed;inset:0;background:rgba(10,25,35,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:520px;max-height:88vh;overflow:auto;padding:22px}
+.modal h3{font-size:18px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.modal h3 button{margin-left:auto;font-size:24px;color:var(--sub);line-height:1}
+.modal p{color:var(--sub);margin-bottom:16px}
+.modal .acoes{display:flex;gap:10px;margin-top:18px}
+.modal .acoes .btn{flex:1}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);opacity:0;background:var(--txt);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;font-size:14px;z-index:60;transition:all .25s;pointer-events:none;max-width:92vw;text-align:center}
+#toast.vis{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--err)}
+.demo{background:#7a5af5;color:#fff;text-align:center;font-size:12.5px;font-weight:700;padding:5px}
+
+/* ---------- celular ---------- */
+@media (max-width:1100px){
+  .s8,.s7,.s6,.s5,.s4{grid-column:span 12}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  .lateral{display:none}
+  .principal{margin-left:0;padding-bottom:calc(var(--abas) + env(safe-area-inset-bottom))}
+  .topo{padding:12px 14px}
+  .topo h2{display:none}
+  .topo .marcaMob{display:flex;align-items:center;gap:9px}
+  .topo .marcaMob b{font-size:16px;color:var(--azul2)}
+  .topo .marcaMob .logo{width:32px;height:32px;border-radius:10px}
+  main{padding:4px 12px 24px}
+  .alertas{padding:0 12px}
+  .grade{gap:12px}
+  .card{padding:15px;border-radius:14px}
+  .kpis{gap:10px}
+  .kpi{padding:13px}
+  .kpi b{font-size:21px}
+  .abas{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--borda);padding-bottom:env(safe-area-inset-bottom)}
+  .abas button{flex:1;height:var(--abas);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--sub);position:relative}
+  .abas button.ativo{color:var(--azul)}
+  .abas button.ativo::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--azul)}
+  .abas .cont{position:absolute;top:7px;left:56%;background:var(--alrt);color:#fff;border-radius:10px;font-size:10px;padding:0 5px}
+  #toast{bottom:calc(var(--abas) + 16px)}
+  .fundoModal{align-items:flex-end;padding:0}
+  .modal{border-radius:22px 22px 0 0;max-width:none;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+  .barraSalvar{bottom:calc(var(--abas) + 10px)}
+  .filtros .seg{width:100%}
+  .filtros .seg button{flex:1}
+  .filtros select{flex:1}
+  .bomba .cron{font-size:26px}
+  .tanque{width:80px;height:122px}
+}
 </style>
 </head>
 <body>
-<div class="login" id="login">
- <div class="loginbox">
-  <div class="eyebrow">VISION ÁGUA · CONTROLE OPERACIONAL</div>
-  <h2>Janaína</h2>
-  <p>Acesso administrativo ao painel conectado ao Firebase em tempo real. Entre com um usuário autorizado no projeto.</p>
-  <div class="field"><label>E-mail</label><input id="email" type="email" autocomplete="username" placeholder="administrador@email.com"></div>
-  <div class="field"><label>Senha</label><input id="password" type="password" autocomplete="current-password" placeholder="Sua senha"></div>
-  <button class="btn primary" style="width:100%;margin-top:8px" onclick="login()">Entrar no painel</button>
-  <div id="loginError" class="small bad" style="margin-top:12px"></div>
- </div>
+
+<!-- ================= LOGIN ================= -->
+<div id="login" hidden>
+  <form class="cxLogin" onsubmit="entrar(event)">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2.5c-3.6 4.6-6.5 8.3-6.5 11.6a6.5 6.5 0 0 0 13 0c0-3.3-2.9-7-6.5-11.6z"/></svg></div>
+    <h1>Vísion Água</h1>
+    <p>Painel da máquina — Janaína</p>
+    <div class="erroLogin" id="erroLogin" hidden>E-mail ou senha inválidos</div>
+    <label class="campo"><span>E-mail</span><input id="email" type="email" autocomplete="username" required></label>
+    <label class="campo"><span>Senha</span><input id="senha" type="password" autocomplete="current-password" required></label>
+    <button class="btn larg" type="submit" id="btEntrar">Entrar</button>
+  </form>
 </div>
-<div class="shell">
-<aside class="side" id="sidebar">
- <div class="brand"><b>VISION ÁGUA</b><span>OPERAÇÃO INTELIGENTE</span></div>
- <div class="machine"><strong>Janaína</strong><small>Máquina · ID Janaina · FW 3.7.1</small></div>
- <div class="navlabel">VISÃO GERAL</div>
- <nav class="nav">
-  <button class="active" data-page="overview" onclick="showPage('overview',this)"><span class="ico">▦</span>Visão geral</button>
-  <button data-page="finance" onclick="showPage('finance',this)"><span class="ico">▤</span>Financeiro e vendas</button>
-  <button data-page="multi" onclick="showPage('multi',this)"><span class="ico">◫</span>Multigarrafões e bomba</button>
-  <button data-page="tank" onclick="showPage('tank',this)"><span class="ico">◒</span>Reservatório</button>
-  <button data-page="payments" onclick="showPage('payments',this)"><span class="ico">◎</span>Mercado Pago</button>
-  <button data-page="security" onclick="showPage('security',this)"><span class="ico">⛨</span>Segurança e estornos</button>
-  <button data-page="clients" onclick="showPage('clients',this)"><span class="ico">♙</span>RFID e clientes</button>
-  <button data-page="logs" onclick="showPage('logs',this)"><span class="ico">≡</span>Logs e conectividade</button>
-  <div class="navlabel">ADMINISTRAÇÃO</div>
-  <button data-page="settings" onclick="showPage('settings',this)"><span class="ico">⚙</span>Configurações</button>
-  <button data-page="developer" onclick="showPage('developer',this)"><span class="ico">⌘</span>Desenvolvedor / OTA</button>
- </nav>
- <div class="sidefoot">VISION ÁGUA · Painel operacional<br><span id="lastUpdate">Aguardando conexão…</span></div>
-</aside>
-<main class="main">
- <header class="top">
-  <div style="display:flex;gap:10px;align-items:center"><button class="btn ghost mobilemenu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button><div><div class="eyebrow">CENTRAL DE OPERAÇÕES</div><h1 id="pageTitle">Visão geral</h1></div></div>
-  <div class="topright"><div class="pill"><span class="dot" id="connectionDot"></span><span id="connectionText">Conectando</span></div><div class="pill" id="clock">--:--:--</div><button class="btn ghost" onclick="logout()">Sair</button></div>
- </header>
 
- <section class="page active" id="page-overview">
-  <div class="grid stats">
-   <div class="card"><div class="stathead">Vendas de hoje <span class="staticon">R$</span></div><div class="statvalue" id="todaySales">R$ 0,00</div><div class="statfoot" id="todayCount">0 transações registradas</div></div>
-   <div class="card"><div class="stathead">Garrafões entregues <span class="staticon">◫</span></div><div class="statvalue" id="todayBottles">0</div><div class="statfoot">Contagem por registros de entrega de hoje</div></div>
-   <div class="card"><div class="stathead">Bomba <span class="staticon">↯</span></div><div class="statvalue" id="pumpState">Parada</div><div class="statfoot" id="pumpDetail">Aguardando dados</div></div>
-   <div class="card"><div class="stathead">Reservatório <span class="staticon">◒</span></div><div class="statvalue" id="tankPct">--%</div><div class="statfoot" id="tankDetail">Nível não informado</div></div>
+<!-- ================= APP ================= -->
+<div id="app" hidden>
+  <div class="demo" id="faixaDemo" hidden>MODO DEMONSTRAÇÃO — dados fictícios, nenhum comando vai para a máquina</div>
+  <aside class="lateral">
+    <div class="marca"><div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2.5c-3.6 4.6-6.5 8.3-6.5 11.6a6.5 6.5 0 0 0 13 0c0-3.3-2.9-7-6.5-11.6z"/></svg></div><div><b>Vísion Água</b><small>Máquina Janaína</small></div></div>
+    <nav class="nav" id="navLat"></nav>
+    <div class="rodape"><div id="usuarioTxt"></div><button onclick="sair()">Sair</button></div>
+  </aside>
+  <div class="principal">
+    <header class="topo">
+      <div class="marcaMob"><div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2.5c-3.6 4.6-6.5 8.3-6.5 11.6a6.5 6.5 0 0 0 13 0c0-3.3-2.9-7-6.5-11.6z"/></svg></div><b>Vísion Água</b></div>
+      <h2 id="tituloPag">Início</h2>
+      <div class="pilula"><span class="ponto" id="pontoSt"></span><span id="txtSt">Conectando…</span></div>
+    </header>
+    <div class="alertas" id="alertas"></div>
+    <main id="conteudo"></main>
   </div>
-  <div class="grid two">
-   <div class="card">
-    <div class="sectionhead"><h2>Estado operacional</h2><span class="tag" id="fwTag">Firmware --</span></div>
-    <div class="statusgrid">
-     <div class="statusbox"><span>ESP32 / heartbeat</span><b id="espOnline">Aguardando</b></div>
-     <div class="statusbox"><span>Wi-Fi</span><b id="wifiState">--</b></div>
-     <div class="statusbox"><span>Firebase</span><b id="firebaseState">--</b></div>
-     <div class="statusbox"><span>IP local</span><b id="ipAddress">--</b></div>
-     <div class="statusbox"><span>RSSI</span><b id="rssi">--</b></div>
-     <div class="statusbox"><span>Uptime</span><b id="uptime">--</b></div>
-     <div class="statusbox"><span>Heap livre</span><b id="heap">--</b></div>
-     <div class="statusbox"><span>Freio de estornos</span><b id="brakeState">--</b></div>
-    </div>
-   </div>
-   <div class="card">
-    <div class="sectionhead"><h2>Reservatório de água</h2><span class="tag" id="tankStatus">Sem leitura</span></div>
-    <div class="tankrow"><div><div class="tankbig" id="tankLiters">-- L</div><div class="muted small">Nível atual / capacidade</div></div><div class="tankbig" id="tankCapacity">-- L</div></div>
-    <div class="bar"><i id="tankBar"></i></div><div class="muted small" id="tankFoot">Aguardando sincronização</div>
-    <div class="actions" style="margin-top:16px"><button class="btn" onclick="showPage('tank')">Gerenciar reservatório</button></div>
-   </div>
-  </div>
-  <div class="grid two">
-   <div class="card"><div class="sectionhead"><h2>Controles rápidos</h2><span class="muted small">Comandos enviados ao firmware</span></div>
-    <div class="actions"><button class="btn primary" onclick="sendCommand('ligar_bomba',true,'Teste de bomba')">Teste: 1 garrafão</button><button class="btn danger" onclick="sendCommand('desligar_bomba',true,'Desligar bomba')">Desligar bomba</button><button class="btn" onclick="showPage('multi')">Venda manual</button><button class="btn" onclick="showPage('security')">Reativar freio</button></div>
-    <p class="muted small" style="line-height:1.5;margin:14px 0 0">O teste de bomba não entra no financeiro. A venda manual registra valor e quantidade em transações/entregas, conforme o firmware.</p>
-   </div>
-   <div class="card"><div class="sectionhead"><h2>Parâmetros aplicados</h2><span class="muted small">Leitura do status</span></div>
-    <div class="statusgrid"><div class="statusbox"><span>Preço por garrafão</span><b id="appliedPrice">--</b></div><div class="statusbox"><span>Tempo da bomba</span><b id="appliedTime">--</b></div><div class="statusbox"><span>Garrafões prontos</span><b id="readyBottles">0</b></div><div class="statusbox"><span>Total do lote</span><b id="totalBottles">0</b></div></div>
-   </div>
-  </div>
- </section>
-
- <section class="page" id="page-finance">
-  <div class="notice">Os totais são calculados a partir de <b>/maquinas/Janaina/transacoes</b> e <b>/entregas</b>. O firmware registra origem e quantidade, mas não grava um campo universal de bandeira ou modalidade de cartão em todas as transações. O painel não inventa essa separação.</div>
-  <div class="card" style="margin-bottom:15px"><div class="sectionhead"><h2>Relatórios financeiros</h2><div class="actions"><button class="btn" onclick="exportReport('csv')">Exportar CSV</button><button class="btn" onclick="window.print()">Imprimir / PDF</button></div></div>
-   <div class="formgrid twofields"><div class="field"><label>Data inicial</label><input type="date" id="dateStart"></div><div class="field"><label>Data final</label><input type="date" id="dateEnd"></div></div><div class="formactions"><button class="btn primary" onclick="renderFinance()">Aplicar período</button><button class="btn ghost" onclick="setPeriod('today')">Hoje</button><button class="btn ghost" onclick="setPeriod('week')">7 dias</button><button class="btn ghost" onclick="setPeriod('month')">Este mês</button></div>
-  </div>
-  <div class="grid stats"><div class="card"><div class="stathead">Faturamento liberado</div><div class="statvalue" id="periodRevenue">R$ 0,00</div><div class="statfoot">Soma das transações com status liberado</div></div><div class="card"><div class="stathead">Garrafões entregues</div><div class="statvalue" id="periodQty">0</div><div class="statfoot">Quantidade nos registros de entrega</div></div><div class="card"><div class="stathead">Estornos</div><div class="statvalue" id="periodRefund">R$ 0,00</div><div class="statfoot" id="refundCount">0 registros</div></div><div class="card"><div class="stathead">Ticket médio</div><div class="statvalue" id="periodTicket">R$ 0,00</div><div class="statfoot">Por transação liberada</div></div></div>
-  <div class="card"><div class="sectionhead"><h2>Transações do período</h2><span class="muted small" id="transactionCount">0 registros</span></div><div class="tablewrap"><table><thead><tr><th>Data</th><th>ID</th><th>Origem</th><th>Qtd.</th><th>Valor</th><th>Status</th><th>Motivo</th></tr></thead><tbody id="transactionRows"><tr><td colspan="7" class="empty">Nenhuma transação carregada.</td></tr></tbody></table></div></div>
- </section>
-
- <section class="page" id="page-multi">
-  <div class="grid two">
-   <div class="card"><div class="sectionhead"><h2>Multigarrafões</h2><span class="tag" id="multiStatus">Ativo</span></div>
-    <div class="statusgrid"><div class="statusbox"><span>Limite por compra</span><b id="maxMulti">5</b></div><div class="statusbox"><span>Pausa entre garrafões</span><b id="multiPause">15 s</b></div><div class="statusbox"><span>Tempo por garrafão</span><b id="multiTime">30 s</b></div><div class="statusbox"><span>Preço unitário</span><b id="multiPrice">R$ 0,00</b></div></div>
-    <p class="muted small" style="line-height:1.5">O temporizador da bomba funciona na própria ESP32. O firmware informa os garrafões prontos e o total do lote no nó /status.</p>
-   </div>
-   <div class="card"><div class="sectionhead"><h2>Venda manual</h2><span class="muted small">Registra no financeiro</span></div>
-    <div class="field"><label>Quantidade de garrafões</label><input id="manualQty" type="number" min="1" max="20" value="1"></div>
-    <div class="statusbox" style="margin-top:12px"><span>Valor calculado</span><b id="manualTotal">R$ 0,00</b></div>
-    <div class="field" style="margin-top:12px"><label>Autorizado por</label><input id="manualBy" placeholder="Nome do operador"></div>
-    <div class="formactions"><button class="btn primary" onclick="manualSale()">Registrar venda e liberar</button></div>
-   </div>
-  </div>
-  <div class="card"><div class="sectionhead"><h2>Comandos da bomba</h2><span class="muted small">A ESP32 consulta /comandos a cada 3 segundos</span></div>
-   <div class="actions"><button class="btn primary" onclick="sendCommand('ligar_bomba',true,'Teste de bomba')">Teste de 1 ciclo</button><button class="btn danger" onclick="sendCommand('desligar_bomba',true,'Desligar bomba')">Interromper bomba</button></div>
-  </div>
- </section>
-
- <section class="page" id="page-tank">
-  <div class="grid two">
-   <div class="card"><div class="sectionhead"><h2>Nível do reservatório</h2><span class="tag" id="tankTag2">--</span></div><div class="tankbig" id="tankLiters2">-- L</div><div class="bar"><i id="tankBar2"></i></div><div class="muted small" id="tankCapacity2">Capacidade: -- L</div><div class="statusgrid" style="margin-top:14px"><div class="statusbox"><span>Litros por venda</span><b id="litersPerSale">20 L</b></div><div class="statusbox"><span>Alerta baixo / crítico</span><b id="tankThresholds">30% / 15%</b></div></div></div>
-   <div class="card"><div class="sectionhead"><h2>Registrar abastecimento</h2></div><div class="field"><label>Quantidade em litros</label><input type="number" id="addLiters" min="0.1" step="0.1" placeholder="Ex.: 1000"></div><div class="formactions"><button class="btn primary" onclick="tankCommand(false)">Adicionar litros</button><button class="btn" onclick="tankCommand(true)">Reservatório cheio</button></div><p class="muted small">O comando é escrito em /comandos. A ESP32 valida a capacidade e grava o nível.</p></div>
-  </div>
-  <div class="card"><div class="sectionhead"><h2>Alertas do reservatório</h2></div><div id="tankAlerts" class="empty">Aguardando alertas.</div></div>
- </section>
-
- <section class="page" id="page-payments">
-  <div class="notice">O firmware consulta a API do Mercado Pago por polling. Ele grava eventos em <b>/logs/api</b> e mantém o heartbeat em <b>/status</b>. Este painel mede a saúde observável pela ESP32; não faz chamadas independentes à API nem afirma que o MP está ativo sem evidência.</div>
-  <div class="grid stats"><div class="card"><div class="stathead">Último contato MP</div><div class="statvalue" id="mpLast">--</div><div class="statfoot">Quando informado pelo firmware no heartbeat/log</div></div><div class="card"><div class="stathead">Falhas acumuladas</div><div class="statvalue" id="mpFails">--</div><div class="statfoot">Contador interno não publicado no status atual</div></div><div class="card"><div class="stathead">Intervalo de consulta</div><div class="statvalue">4 s base</div><div class="statfoot">Aumenta progressivamente em caso de falha, até 30 s</div></div><div class="card"><div class="stathead">Timeout HTTP</div><div class="statvalue">10 s</div><div class="statfoot">Handshake TLS configurado em 20 s</div></div></div>
-  <div class="card"><div class="sectionhead"><h2>Histórico de chamadas API</h2><span class="muted small">/logs/api</span></div><div class="tablewrap"><table><thead><tr><th>Data/hora</th><th>Endpoint</th><th>HTTP</th><th>Detalhe</th></tr></thead><tbody id="apiRows"><tr><td colspan="4" class="empty">Sem logs de API.</td></tr></tbody></table></div></div>
- </section>
-
- <section class="page" id="page-security">
-  <div class="grid two">
-   <div class="card"><div class="sectionhead"><h2>Freio de segurança</h2><span class="tag" id="brakeTag">--</span></div><div class="statusbox"><span>Motivo atual</span><b id="brakeReason">Nenhum</b></div><div class="statusgrid" style="margin-top:10px"><div class="statusbox"><span>Estornos nesta hora</span><b id="refundHour">0</b></div><div class="statusbox"><span>Estornos hoje</span><b id="refundDay">0</b></div><div class="statusbox"><span>Entregas hoje</span><b id="deliveryDay">0</b></div><div class="statusbox"><span>Percentual máximo</span><b id="refundPct">20%</b></div></div><div class="formactions"><input id="brakeBy" placeholder="Autorizado por" style="background:#091625;border:1px solid #263b53;color:white;border-radius:9px;padding:10px"><button class="btn primary" onclick="releaseBrake()">Reativar freio / liberar estornos</button></div></div>
-   <div class="card"><div class="sectionhead"><h2>Parâmetros antifraude</h2></div><div class="statusgrid"><div class="statusbox"><span>Máx. estornos/hora</span><b id="maxRefundHour">3</b></div><div class="statusbox"><span>Máx. estornos/dia</span><b id="maxRefundDay">10</b></div><div class="statusbox"><span>Pausa após entrega</span><b id="afterDelivery">90 s</b></div><div class="statusbox"><span>Janela de estorno</span><b id="refundWindow">10 min</b></div><div class="statusbox"><span>Liberação após retorno</span><b id="releaseReturn">Não</b></div><div class="statusbox"><span>Simulação</span><b id="simulation">Não</b></div></div></div>
-  </div>
-  <div class="card"><div class="sectionhead"><h2>Fila de estornos</h2><span class="muted small">/fila_estornos</span></div><div class="tablewrap"><table><thead><tr><th>ID</th><th>Motivo</th><th>Tentativas</th><th>Próxima tentativa</th><th>Último erro</th></tr></thead><tbody id="refundRows"><tr><td colspan="5" class="empty">Nenhum estorno pendente.</td></tr></tbody></table></div></div>
- </section>
-
- <section class="page" id="page-clients">
-  <div class="notice">O firmware consulta cartões em <b>/cartoes/{tag}</b>, clientes em <b>/clientes/{uid}</b> e atualiza <b>/ultimo_cartao</b>. A tela abaixo mostra o último cartão lido e os cadastros existentes, sem expor senhas.</div>
-  <div class="card" style="margin-bottom:15px"><div class="sectionhead"><h2>Último cartão lido</h2></div><div class="statusgrid"><div class="statusbox"><span>Tag RFID</span><b id="lastTag">--</b></div><div class="statusbox"><span>Situação</span><b id="lastTagStatus">--</b></div><div class="statusbox"><span>Detalhe</span><b id="lastTagDetail">--</b></div><div class="statusbox"><span>Data/hora</span><b id="lastTagTime">--</b></div></div></div>
-  <div class="card"><div class="sectionhead"><h2>Clientes e saldos</h2><span class="muted small">/clientes</span></div><div class="tablewrap"><table><thead><tr><th>UID</th><th>Nome</th><th>Saldo</th><th>Telefone</th><th>Status</th></tr></thead><tbody id="clientRows"><tr><td colspan="5" class="empty">Nenhum cliente carregado.</td></tr></tbody></table></div></div>
- </section>
-
- <section class="page" id="page-logs">
-  <div class="grid stats"><div class="card"><div class="stathead">Último heartbeat</div><div class="statvalue" id="lastHeartbeat">--</div><div class="statfoot">/status/ultimo_heartbeat</div></div><div class="card"><div class="stathead">Cobertura WAL</div><div class="statvalue" id="walCoverage">--</div><div class="statfoot">Prova local de entregas</div></div><div class="card"><div class="stathead">Operacional desde</div><div class="statvalue" id="operationalSince">--</div><div class="statfoot">Último início operacional reportado</div></div><div class="card"><div class="stathead">Memória livre</div><div class="statvalue" id="freeHeap">--</div><div class="statfoot">Heap ESP32</div></div></div>
-  <div class="card" style="margin-bottom:15px"><div class="sectionhead"><h2>Eventos de conectividade</h2><span class="muted small">/logs/conexao</span></div><div class="tablewrap"><table><thead><tr><th>Evento</th><th>Início</th><th>Fim</th><th>Duração</th><th>Motivo</th><th>Reinícios</th></tr></thead><tbody id="connectionRows"><tr><td colspan="6" class="empty">Sem eventos.</td></tr></tbody></table></div></div>
-  <div class="grid two"><div class="card"><div class="sectionhead"><h2>Logs da ESP32</h2><span class="muted small">/logs/esp</span></div><div class="tablewrap"><table><thead><tr><th>Data/hora</th><th>Nível</th><th>Mensagem</th></tr></thead><tbody id="espRows"><tr><td colspan="3" class="empty">Sem logs.</td></tr></tbody></table></div></div><div class="card"><div class="sectionhead"><h2>Logs de API</h2><span class="muted small">/logs/api</span></div><div class="tablewrap"><table><thead><tr><th>Data/hora</th><th>HTTP</th><th>Detalhe</th></tr></thead><tbody id="apiRows2"><tr><td colspan="3" class="empty">Sem logs.</td></tr></tbody></table></div></div></div>
- </section>
-
- <section class="page" id="page-settings">
-  <div class="notice">As configurações abaixo correspondem aos campos lidos por <b>lerConfig()</b> no firmware 3.7.1. Salvar grava em <b>/maquinas/Janaina/config</b>. A ESP32 sincroniza aproximadamente a cada 15 segundos.</div>
-  <div class="card"><div class="sectionhead"><h2>Configurações operacionais</h2><span class="muted small">Valores atuais do Firebase</span></div>
-   <div class="formgrid">
-    <div class="field"><label>Máquina ligada</label><select id="cfgLigado"><option value="true">Sim</option><option value="false">Não</option></select></div>
-    <div class="field"><label>Preço por garrafão (R$)</label><input id="cfgValor" type="number" min="0" step=".01"></div>
-    <div class="field"><label>Tempo da bomba (segundos)</label><input id="cfgTempo" type="number" min="5" max="300"></div>
-    <div class="field"><label>Multigarrafões</label><select id="cfgMulti"><option value="true">Ativo</option><option value="false">Inativo</option></select></div>
-    <div class="field"><label>Máximo de garrafões</label><input id="cfgMax" type="number" min="1" max="20"></div>
-    <div class="field"><label>Pausa entre garrafões (s)</label><input id="cfgPausa" type="number" min="0" max="120"></div>
-    <div class="field"><label>Janela de estorno (min)</label><input id="cfgJanela" type="number" min="1" max="240"></div>
-    <div class="field"><label>Tempo para liberar após pagamento (s)</label><input id="cfgLiberar" type="number" min="30" max="900"></div>
-    <div class="field"><label>Máx. estornos por hora</label><input id="cfgMaxHora" type="number" min="1" max="100"></div>
-    <div class="field"><label>Máx. estornos por dia</label><input id="cfgMaxDia" type="number" min="1" max="500"></div>
-    <div class="field"><label>Pausa após entrega (s)</label><input id="cfgPausaEntrega" type="number" min="0" max="600"></div>
-    <div class="field"><label>Percentual máximo de estornos</label><input id="cfgPct" type="number" min="5" max="100"></div>
-    <div class="field"><label>Estorno automático por valor incorreto</label><select id="cfgEstValor"><option value="true">Ativo</option><option value="false">Inativo</option></select></div>
-    <div class="field"><label>Estorno automático com sistema pausado</label><select id="cfgEstPausado"><option value="true">Ativo</option><option value="false">Inativo</option></select></div>
-    <div class="field"><label>Liberar após retorno da conexão</label><select id="cfgRetorno"><option value="true">Sim</option><option value="false">Não</option></select></div>
-    <div class="field"><label>Modo simulação</label><select id="cfgSimulacao"><option value="true">Ativo</option><option value="false">Inativo</option></select></div>
-   </div>
-   <div class="formactions"><button class="btn primary" onclick="saveConfig()">Salvar configurações</button><button class="btn ghost" onclick="loadConfig()">Recarregar do Firebase</button></div>
-  </div>
-  <div class="card" style="margin-top:15px"><div class="sectionhead"><h2>Configurações do reservatório</h2><span class="muted small">/reservatorio</span></div>
-   <div class="formgrid"><div class="field"><label>Capacidade (L)</label><input id="resCap" type="number" min="1"></div><div class="field"><label>Nível atual (L)</label><input id="resLevel" type="number" min="0"></div><div class="field"><label>Litros por venda</label><input id="resPerSale" type="number" min=".1" step=".1"></div><div class="field"><label>Alerta baixo (%)</label><input id="resLow" type="number" min="2" max="95"></div><div class="field"><label>Alerta crítico (%)</label><input id="resCritical" type="number" min="1" max="90"></div></div>
-   <div class="formactions"><button class="btn primary" onclick="saveTankConfig()">Salvar reservatório</button></div>
-  </div>
- </section>
-
- <section class="page" id="page-developer">
-  <div class="notice">A atualização OTA é solicitada pelo nó <b>/developer</b>. O firmware só processa a solicitação quando a bomba está parada e exige uma URL HTTPS. O painel não atualiza o firmware diretamente.</div>
-  <div class="card"><div class="sectionhead"><h2>Atualização remota</h2><span class="tag" id="otaStatus">Aguardando</span></div><div class="field"><label>URL HTTPS do firmware (.bin)</label><input id="otaUrl" type="url" placeholder="https://servidor/firmware.bin"></div><div class="formactions"><button class="btn primary" onclick="requestOTA()">Solicitar atualização OTA</button></div><p class="muted small">A ESP32 consulta /developer a cada 30 segundos. O status do procedimento é escrito em /developer/status.</p></div>
-  <div class="card" style="margin-top:15px"><div class="sectionhead"><h2>Diagnóstico técnico</h2></div><div class="statusgrid"><div class="statusbox"><span>Firmware reportado</span><b id="devFirmware">--</b></div><div class="statusbox"><span>Heap livre</span><b id="devHeap">--</b></div><div class="statusbox"><span>Maior bloco livre</span><b id="devBlock">--</b></div><div class="statusbox"><span>Uptime</span><b id="devUptime">--</b></div><div class="statusbox"><span>IP</span><b id="devIP">--</b></div><div class="statusbox"><span>RSSI</span><b id="devRSSI">--</b></div></div></div>
- </section>
-</main>
+  <nav class="abas" id="navAbas"></nav>
 </div>
-<div class="toast" id="toast"></div>
+
+<div class="fundoModal" id="modal" hidden onclick="if(event.target===this)fecharModal()"><div class="modal" id="modalCx"></div></div>
+<div id="toast"></div>
+
 <script>
-const firebaseConfig={apiKey:"AIzaSyDQLskAPCVYm-OinbNAOFbpv_YfKlb1zbk",databaseURL:"https://janaina-a0a48-default-rtdb.firebaseio.com/"};
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(), db=firebase.database();
-const ROOT="/maquinas/Janaina";
-let refs=[], data={status:{},config:{},reservatorio:{},transacoes:{},entregas:{},logs:{},clientes:{},fila_estornos:{}};
-let connected=false, currentTransactions=[], currentDeliveries=[];
-const $=id=>document.getElementById(id);
-const money=v=>(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const val=(o,k,d='--')=>o&&o[k]!==undefined&&o[k]!==null?o[k]:d;
-const bool=v=>v===true||v==="true"||v===1||v==="1";
-const dateBR=t=>{if(!t)return'--';let d=new Date(Number(t)*1000);return isNaN(d)?'--':d.toLocaleString('pt-BR')};
-const dateInput=d=>{let x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
-function toast(m){$('toast').textContent=m;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3500)}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function fmtDuration(s){s=Number(s)||0;if(s<60)return s+' s';if(s<3600)return Math.floor(s/60)+' min';return Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min'}
-function showPage(p,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$('page-'+p).classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('pageTitle').textContent=({overview:'Visão geral',finance:'Financeiro e vendas',multi:'Multigarrafões e bomba',tank:'Reservatório',payments:'Mercado Pago',security:'Segurança e estornos',clients:'RFID e clientes',logs:'Logs e conectividade',settings:'Configurações',developer:'Desenvolvedor / OTA'})[p];$('sidebar').classList.remove('open');if(p==='finance')renderFinance()}
-async function login(){let e=$('email').value.trim(),p=$('password').value;try{await auth.signInWithEmailAndPassword(e,p)}catch(err){$('loginError').textContent=err.message}}
-function logout(){auth.signOut()}
-auth.onAuthStateChanged(u=>{ $('login').style.display=u?'none':'grid';if(u)start();else stop()});
-function listen(path,cb){let r=db.ref(path);r.on('value',snap=>cb(path==='.info/connected'?snap.val():(snap.val()||{})),e=>toast('Firebase: '+e.message));refs.push(r)}
-function stop(){refs.forEach(r=>r.off());refs=[];connected=false}
-function start(){stop();listen('.info/connected',v=>{connected=v===true;$('connectionText').textContent=connected?'Firebase conectado':'Sem conexão';$('connectionDot').style.background=connected?'var(--green)':'var(--red)'});
-listen(ROOT+'/status',v=>{data.status=v;renderStatus()});
-listen(ROOT+'/config',v=>{data.config=v;renderConfig(v)});
-listen(ROOT+'/reservatorio',v=>{data.reservatorio=v;renderTank()});
-listen(ROOT+'/transacoes',v=>{data.transacoes=v;renderFinance()});
-listen(ROOT+'/entregas',v=>{data.entregas=v;renderFinance()});
-listen(ROOT+'/logs/esp',v=>{data.logs.esp=v;renderLogs()});
-listen(ROOT+'/logs/api',v=>{data.logs.api=v;renderLogs();renderPayments()});
-listen(ROOT+'/logs/conexao',v=>{data.logs.conexao=v;renderLogs()});
-listen(ROOT+'/reservatorio/alertas',v=>{data.logs.alertas=v;renderTank()});
-listen(ROOT+'/fila_estornos',v=>{data.fila_estornos=v;renderSecurity()});
-listen(ROOT+'/ultimo_cartao',v=>{data.ultimo_cartao=v;renderClients()});
-listen('/clientes',v=>{data.clientes=v;renderClients()});
-listen(ROOT+'/developer',v=>{data.developer=v; $('otaStatus').textContent=val(v,'status','Aguardando');});
-$('lastUpdate').textContent='Sincronização em tempo real';setPeriod('today')}
-function renderStatus(){let s=data.status||{},c=data.config||{},r=data.reservatorio||{};let online=bool(s.online)&&s.ultimo_heartbeat&&Date.now()/1000-Number(s.ultimo_heartbeat)<90;
-$('espOnline').innerHTML=online?'<span class="good">● Online</span>':'<span class="bad">● Sem heartbeat recente</span>';$('wifiState').textContent=val(s,'rssi')!=='--'?'Conectado':'Sem leitura';$('firebaseState').innerHTML=connected?'<span class="good">Conectado</span>':'<span class="bad">Desconectado</span>';$('ipAddress').textContent=val(s,'ip');$('rssi').textContent=s.rssi!==undefined?s.rssi+' dBm':'--';$('uptime').textContent=s.uptime_seg!==undefined?fmtDuration(s.uptime_seg):'--';$('heap').textContent=s.heap_livre!==undefined?(Number(s.heap_livre)/1024).toFixed(1)+' KB':'--';$('brakeState').innerHTML=bool(s.freio_ativo)?'<span class="bad">ATIVO</span>':'<span class="good">Liberado</span>';
-$('fwTag').textContent='FW '+val(s,'versao','--');$('pumpState').innerHTML=bool(s.bomba_ativa)?'<span class="warn">Ativa</span>':'Parada';$('pumpDetail').textContent=bool(s.bomba_ativa)?`${val(s,'garrafoes_prontos',0)} de ${val(s,'garrafoes_total',0)} prontos`:'Bomba desligada';$('readyBottles').textContent=val(s,'garrafoes_prontos',0);$('totalBottles').textContent=val(s,'garrafoes_total',0);$('appliedPrice').textContent=c.valor!==undefined?money(c.valor):'--';$('appliedTime').textContent=val(s,'tempo_bomba_aplicado',val(c,'tempo_bomba_seg','--'))+' s';
-$('mpFails').textContent='Não publicado';$('lastHeartbeat').textContent=dateBR(s.ultimo_heartbeat);$('walCoverage').textContent=dateBR(s.cobertura_desde);$('operationalSince').textContent=dateBR(s.operacional_desde);$('freeHeap').textContent=s.heap_livre!==undefined?(s.heap_livre/1024).toFixed(1)+' KB':'--';
-$('devFirmware').textContent=val(s,'versao');$('devHeap').textContent=s.heap_livre!==undefined?(s.heap_livre/1024).toFixed(1)+' KB':'--';$('devBlock').textContent=s.heap_bloco_max!==undefined?(s.heap_bloco_max/1024).toFixed(1)+' KB':'--';$('devUptime').textContent=s.uptime_seg!==undefined?fmtDuration(s.uptime_seg):'--';$('devIP').textContent=val(s,'ip');$('devRSSI').textContent=s.rssi!==undefined?s.rssi+' dBm':'--';
-$('refundHour').textContent=val(s,'estornos_hora',0);$('refundDay').textContent=val(s,'estornos_dia',0);$('deliveryDay').textContent=val(s,'entregas_dia',0);$('brakeReason').textContent=bool(s.freio_ativo)?val(s,'freio_motivo','Motivo não informado'):'Nenhum';$('brakeTag').textContent=bool(s.freio_ativo)?'Freio ativado':'Freio liberado';$('brakeTag').className='tag '+(bool(s.freio_ativo)?'red':'green')}
-function renderTank(){let r=data.reservatorio||{},n=Number(r.nivel_litros),cap=Number(r.capacidade_litros)||7000;if($('resCap')&&!$('resCap').value)$('resCap').value=cap;if($('resLevel')&&r.nivel_litros!==undefined&&!$('resLevel').value)$('resLevel').value=r.nivel_litros;if($('resPerSale')&&!$('resPerSale').value)$('resPerSale').value=val(r,'litros_por_venda',20);if($('resLow')&&!$('resLow').value)$('resLow').value=val(r,'alerta_baixo_pct',30);if($('resCritical')&&!$('resCritical').value)$('resCritical').value=val(r,'alerta_critico_pct',15);let pct=cap>0&&Number.isFinite(n)?Math.max(0,Math.min(100,n/cap*100)):0;let p=Number.isFinite(n)?pct.toFixed(0):'--';$('tankPct').textContent=p+'%';$('tankDetail').textContent=Number.isFinite(n)?n.toFixed(1)+' L de '+cap+' L':'Nível não informado';$('tankLiters').textContent=Number.isFinite(n)?n.toFixed(1)+' L':'-- L';$('tankCapacity').textContent=cap?cap.toLocaleString('pt-BR')+' L':'-- L';$('tankBar').style.width=pct+'%';$('tankFoot').textContent=Number.isFinite(n)?`${(cap-n).toFixed(1)} L de capacidade disponível`:'Cadastre nível e capacidade';let state=val(r,'estado','sem leitura');$('tankStatus').textContent=state;$('tankTag2').textContent=state;$('tankLiters2').textContent=Number.isFinite(n)?n.toFixed(1)+' L':'-- L';$('tankBar2').style.width=pct+'%';$('tankCapacity2').textContent='Capacidade: '+(cap||'--')+' L';$('litersPerSale').textContent=val(r,'litros_por_venda',20)+' L';$('tankThresholds').textContent=val(r,'alerta_baixo_pct',30)+'% / '+val(r,'alerta_critico_pct',15)+'%';$('tankAlerts').innerHTML=tableRows(data.logs.alertas, a=>`<tr><td>${dateBR(a.timestamp)}</td><td>${esc(a.nivel)}</td><td>${esc(a.pct)}%</td><td>${esc(a.mensagem)}</td></tr>`,4,['Data','Nível','Percentual','Mensagem'])}
-function entries(o){return Object.entries(o||{}).map(([id,v])=>({id,...(v||{})}))}
-function transactionTime(t){return Number(t.data_pagamento_utc||t.processado_em||t.entregue_em||0)}
-function todayStart(){let d=new Date();d.setHours(0,0,0,0);return Math.floor(d.getTime()/1000)}
-function renderFinance(){if(!$('transactionRows'))return;let tx=entries(data.transacoes),del=entries(data.entregas),start=$('dateStart').value?Math.floor(new Date($('dateStart').value+'T00:00:00').getTime()/1000):todayStart(),end=$('dateEnd').value?Math.floor(new Date($('dateEnd').value+'T23:59:59').getTime()/1000):Math.floor(Date.now()/1000);let filtered=tx.filter(t=>transactionTime(t)>=start&&transactionTime(t)<=end).sort((a,b)=>transactionTime(b)-transactionTime(a));let delivered=del.filter(d=>Number(d.entregue_em||0)>=start&&Number(d.entregue_em||0)<=end);let sales=filtered.filter(t=>t.status==='liberado'),refund=filtered.filter(t=>String(t.status||'').includes('estorno'));let revenue=sales.reduce((a,t)=>a+Number(t.valor||0),0),refundValue=refund.reduce((a,t)=>a+Number(t.valor||0),0),qty=delivered.reduce((a,d)=>a+Number(d.quantidade||1),0);$('periodRevenue').textContent=money(revenue);$('periodQty').textContent=qty;$('periodRefund').textContent=money(refundValue);$('refundCount').textContent=refund.length+' registros';$('periodTicket').textContent=money(sales.length?revenue/sales.length:0);$('transactionCount').textContent=filtered.length+' registros';$('transactionRows').innerHTML=filtered.length?filtered.slice(0,250).map(t=>`<tr><td>${dateBR(transactionTime(t))}</td><td title="${esc(t.id)}">${esc(t.id).slice(0,18)}</td><td>${esc(t.origem||'--')}</td><td>${esc(t.quantidade||1)}</td><td>${money(t.valor)}</td><td>${statusTag(t.status)}</td><td>${esc(t.motivo||'--')}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">Nenhuma transação no período.</td></tr>';
-let todayTx=tx.filter(t=>transactionTime(t)>=todayStart()),todayDel=del.filter(d=>Number(d.entregue_em||0)>=todayStart());$('todaySales').textContent=money(todayTx.filter(t=>t.status==='liberado').reduce((a,t)=>a+Number(t.valor||0),0));$('todayCount').textContent=todayTx.length+' transações registradas';$('todayBottles').textContent=todayDel.reduce((a,d)=>a+Number(d.quantidade||1),0);$('manualTotal').textContent=money((Number($('manualQty').value)||1)*Number(data.config.valor||0));$('multiStatus').textContent=bool(data.config.multi_garrafoes)?'Ativo':'Inativo';$('maxMulti').textContent=val(data.config,'max_garrafoes',5);$('multiPause').textContent=val(data.config,'pausa_entre_garrafoes_seg',15)+' s';$('multiTime').textContent=val(data.config,'tempo_bomba_seg',30)+' s';$('multiPrice').textContent=money(data.config.valor||0)}
-function statusTag(s){let cls=s==='liberado'?'green':String(s||'').includes('estorno')?'red':'yellow';return `<span class="tag ${cls}">${esc(s||'--')}</span>`}
-function setPeriod(p){let now=new Date(),a=new Date();if(p==='week')a.setDate(a.getDate()-6);if(p==='month')a.setDate(1);$('dateStart').value=dateInput(a);$('dateEnd').value=dateInput(now);renderFinance()}
-function renderConfig(c){if(!c)return;const map={cfgLigado:'ligado',cfgValor:'valor',cfgTempo:'tempo_bomba_seg',cfgMulti:'multi_garrafoes',cfgMax:'max_garrafoes',cfgPausa:'pausa_entre_garrafoes_seg',cfgJanela:'janela_estorno_min',cfgLiberar:'liberar_ate_seg',cfgMaxHora:'max_estornos_hora',cfgMaxDia:'max_estornos_dia',cfgPausaEntrega:'pausa_apos_entrega_seg',cfgPct:'percentual_max_estorno',cfgEstValor:'estorno_auto_valor_incorreto',cfgEstPausado:'estorno_auto_sistema_pausado',cfgRetorno:'liberar_apos_voltar',cfgSimulacao:'modo_simulacao'};for(let [id,k] of Object.entries(map))if($(id)&&c[k]!==undefined)$(id).value=String(c[k]);$('maxRefundHour').textContent=val(c,'max_estornos_hora',3);$('maxRefundDay').textContent=val(c,'max_estornos_dia',10);$('afterDelivery').textContent=val(c,'pausa_apos_entrega_seg',90)+' s';$('refundWindow').textContent=val(c,'janela_estorno_min',10)+' min';$('refundPct').textContent=val(c,'percentual_max_estorno',20)+'%';$('releaseReturn').textContent=bool(c.liberar_apos_voltar)?'Sim':'Não';$('simulation').textContent=bool(c.modo_simulacao)?'Ativo':'Não'}
-async function saveConfig(){let c={ligado:$('cfgLigado').value==='true',valor:Number($('cfgValor').value),tempo_bomba_seg:Number($('cfgTempo').value),multi_garrafoes:$('cfgMulti').value==='true',max_garrafoes:Number($('cfgMax').value),pausa_entre_garrafoes_seg:Number($('cfgPausa').value),janela_estorno_min:Number($('cfgJanela').value),liberar_ate_seg:Number($('cfgLiberar').value),max_estornos_hora:Number($('cfgMaxHora').value),max_estornos_dia:Number($('cfgMaxDia').value),pausa_apos_entrega_seg:Number($('cfgPausaEntrega').value),percentual_max_estorno:Number($('cfgPct').value),estorno_auto_valor_incorreto:$('cfgEstValor').value==='true',estorno_auto_sistema_pausado:$('cfgEstPausado').value==='true',liberar_apos_voltar:$('cfgRetorno').value==='true',modo_simulacao:$('cfgSimulacao').value==='true'};try{await db.ref(ROOT+'/config').update(c);toast('Configurações enviadas ao Firebase.')}catch(e){toast('Falha ao salvar: '+e.message)}}
-async function loadConfig(){try{let s=await db.ref(ROOT+'/config').once('value');data.config=s.val()||{};renderConfig(data.config);toast('Configurações recarregadas.')}catch(e){toast(e.message)}}
-async function saveTankConfig(){let r={capacidade_litros:Number($('resCap').value),nivel_litros:Number($('resLevel').value),litros_por_venda:Number($('resPerSale').value),alerta_baixo_pct:Number($('resLow').value),alerta_critico_pct:Number($('resCritical').value)};try{await db.ref(ROOT+'/reservatorio').update(r);toast('Dados do reservatório atualizados.')}catch(e){toast(e.message)}}
-async function sendCommand(k,v,label){if(!confirm(label+'? O comando será enviado à ESP32.'))return;try{await db.ref(ROOT+'/comandos').update({[k]:v});toast('Comando enviado. Aguardando processamento pela máquina.')}catch(e){toast('Falha: '+e.message)}}
-async function manualSale(){let q=Number($('manualQty').value),max=Number(data.config.max_garrafoes||5);if(!Number.isInteger(q)||q<1||q>max){toast('Quantidade fora do limite configurado.');return}if(!Number(data.config.valor)){toast('Configure o preço por garrafão primeiro.');return}if(!confirm(`Registrar venda manual de ${q} garrafão(ões), total ${money(q*Number(data.config.valor))}?`))return;try{await db.ref(ROOT+'/comandos').update({liberar_garrafoes:q,ligar_bomba_por:$('manualBy').value.trim()});toast('Venda manual enviada à máquina.');}catch(e){toast(e.message)}}
-async function tankCommand(full){let liters=Number($('addLiters').value)||0;if(!full&&liters<=0){toast('Informe uma quantidade válida.');return}if(!confirm(full?'Marcar reservatório como cheio?':`Adicionar ${liters} litros?`))return;try{await db.ref(ROOT+'/comandos').update({encher_reservatorio:full,abastecer_litros:full?0:liters});toast('Abastecimento enviado à ESP32.')}catch(e){toast(e.message)}}
-async function releaseBrake(){let who=$('brakeBy').value.trim();if(!confirm('Reativar o processamento de estornos e zerar os contadores de estorno?'))return;try{await db.ref(ROOT+'/comandos').update({reativar_freio:true,reativar_freio_por:who});toast('Solicitação enviada.')}catch(e){toast(e.message)}}
-async function requestOTA(){let url=$('otaUrl').value.trim();if(!url.startsWith('https://')){toast('A URL precisa começar com https://');return}if(!confirm('Solicitar atualização OTA? A ESP32 reiniciará para aplicar o firmware.'))return;try{await db.ref(ROOT+'/developer').update({firmware_url:url,atualizar:true});toast('Solicitação OTA enviada.')}catch(e){toast(e.message)}}
-function tableRows(obj,fn,cols,headers){let a=entries(obj).sort((x,y)=>Number(y.timestamp||y.em||0)-Number(x.timestamp||x.em||0)).slice(0,80);return a.length?`<div class="tablewrap"><table><thead><tr>${headers.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${a.map(fn).join('')}</tbody></table></div>`:'<div class="empty">Nenhum registro disponível.</div>'}
-function renderLogs(){let esp=entries(data.logs.esp).sort((a,b)=>Number(b.timestamp||0)-Number(a.timestamp||0)).slice(0,80),api=entries(data.logs.api).sort((a,b)=>Number(b.timestamp||0)-Number(a.timestamp||0)).slice(0,80),con=entries(data.logs.conexao).sort((a,b)=>Number(b.timestamp||0)-Number(a.timestamp||0)).slice(0,80);$('espRows').innerHTML=esp.length?esp.map(x=>`<tr><td>${dateBR(x.timestamp)}</td><td>${statusTag(x.nivel)}</td><td>${esc(x.mensagem)}</td></tr>`).join(''):'<tr><td colspan="3" class="empty">Sem logs.</td></tr>';$('apiRows').innerHTML=api.length?api.map(x=>`<tr><td>${dateBR(x.timestamp)}</td><td>${esc(x.endpoint)}</td><td>${esc(x.http_code)}</td><td>${esc(x.detalhe)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Sem logs de API.</td></tr>';$('apiRows2').innerHTML=api.length?api.map(x=>`<tr><td>${dateBR(x.timestamp)}</td><td>${esc(x.http_code)}</td><td>${esc(x.detalhe)}</td></tr>`).join(''):'<tr><td colspan="3" class="empty">Sem logs.</td></tr>';$('connectionRows').innerHTML=con.length?con.map(x=>`<tr><td>${esc(x.tipo)}</td><td>${dateBR(x.inicio)}</td><td>${dateBR(x.fim)}</td><td>${fmtDuration(x.duracao_seg)}</td><td>${esc(x.motivo)}</td><td>${esc(x.reinicios||0)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Sem eventos de conexão.</td></tr>'}
-function renderPayments(){let a=entries(data.logs.api).sort((x,y)=>Number(y.timestamp||0)-Number(x.timestamp||0));$('mpLast').textContent=a.length?dateBR(a[0].timestamp):'Sem logs';$('apiRows').innerHTML=a.length?a.slice(0,100).map(x=>`<tr><td>${dateBR(x.timestamp)}</td><td>${esc(x.endpoint)}</td><td>${esc(x.http_code)}</td><td>${esc(x.detalhe)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Sem logs de API.</td></tr>'}
-function renderSecurity(){let c=data.config||{},q=entries(data.fila_estornos);$('maxRefundHour').textContent=val(c,'max_estornos_hora',3);$('maxRefundDay').textContent=val(c,'max_estornos_dia',10);$('afterDelivery').textContent=val(c,'pausa_apos_entrega_seg',90)+' s';$('refundWindow').textContent=val(c,'janela_estorno_min',10)+' min';$('refundPct').textContent=val(c,'percentual_max_estorno',20)+'%';$('refundRows').innerHTML=q.length?q.map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.motivo)}</td><td>${esc(x.tentativas||0)}</td><td>${dateBR(x.proxima_tentativa)}</td><td>${esc(x.ultimo_erro||'--')}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nenhum estorno pendente.</td></tr>'}
-function renderClients(){let t=data.ultimo_cartao||{};$('lastTag').textContent=val(t,'tag');$('lastTagStatus').textContent=val(t,'situacao');$('lastTagDetail').textContent=val(t,'detalhe');$('lastTagTime').textContent=dateBR(t.em);let a=entries(data.clientes);$('clientRows').innerHTML=a.length?a.slice(0,200).map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.nome||x.name||'--')}</td><td>${money(x.saldo)}</td><td>${esc(x.telefone||'--')}</td><td>${esc(x.status||'Ativo')}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nenhum cliente encontrado.</td></tr>'}
-function exportReport(){let start=$('dateStart').value?Math.floor(new Date($('dateStart').value+'T00:00:00').getTime()/1000):0,end=$('dateEnd').value?Math.floor(new Date($('dateEnd').value+'T23:59:59').getTime()/1000):Infinity;let a=entries(data.transacoes).filter(t=>transactionTime(t)>=start&&transactionTime(t)<=end);let rows=[['Data','ID','Origem','Quantidade','Valor','Status','Motivo'],...a.map(t=>[dateBR(transactionTime(t)),t.id,t.origem,t.quantidade,t.valor,t.status,t.motivo])];let csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n');let blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='vision-janaina-relatorio.csv';link.click();URL.revokeObjectURL(url)}
-$('manualQty').addEventListener('input',()=> $('manualTotal').textContent=money((Number($('manualQty').value)||1)*Number(data.config.valor||0)));
-setInterval(()=>$('clock').textContent=new Date().toLocaleTimeString('pt-BR'),1000);
+/* =====================================================================
+   CONFIGURAÇÃO
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyDQLskAPCVYm-OinbNAOFbpv_YfKlb1zbk",
+  authDomain: "janaina-a0a48.firebaseapp.com",
+  databaseURL: "https://janaina-a0a48-default-rtdb.firebaseio.com",
+  projectId: "janaina-a0a48"
+};
+const BASE = "/maquinas/Janaina";        // tudo desta máquina fica aqui dentro do banco
+const ref = p => db.ref(BASE + p);
+const PREFIXO_MANUAL = "manual_painel_";  // pedidos de vários garrafões criados pelo painel
+const LIMITE_OFFLINE_SEG = 45;          // sem sinal da ESP32 há mais que isso = offline
+const DEMO = /[?&]demo\b/.test(location.search);
+
+/* =====================================================================
+   ESTADO
+   ===================================================================== */
+const S = { st:{}, cfg:{}, trans:{}, mp:{}, ciclos:{}, fila:{}, dev:{}, wh:{},
+            logs:{esp:[],api:[],mp_api:[],conexao:[],travamentos:[],reservatorio:[]},
+            offset:0, user:null, bombaDesde:0, bombaAnt:false, carregado:false };
+const UI = { pag:'inicio', tempo:null, tempoSujo:false, qtd:2, periodo:'hoje', meio:'todos',
+             status:'todos', busca:'', logAba:'esp', limite:60, cfgSuja:{} };
+let db = null, auth = null;
+
+/* =====================================================================
+   UTILIDADES
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N = v => Number(v) || 0;
+const B = v => v === true || v === 'true' || v === 1 || v === '1';
+const brl = v => N(v).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+const agora = () => Math.floor((Date.now() + S.offset) / 1000);
+const d2 = n => String(n).padStart(2, '0');
+function hora(ts){ if(!ts) return '--'; const d=new Date(ts*1000); return d2(d.getHours())+':'+d2(d.getMinutes()); }
+function horaSeg(ts){ if(!ts) return '--'; const d=new Date(ts*1000); return hora(ts)+':'+d2(d.getSeconds()); }
+function dataCurta(ts){ if(!ts) return '--'; const d=new Date(ts*1000); return d2(d.getDate())+'/'+d2(d.getMonth()+1); }
+function dataHora(ts){ if(!ts) return '--'; const d=new Date(ts*1000), h=new Date();
+  return (d.toDateString()===h.toDateString() ? 'Hoje' : dataCurta(ts)) + ' ' + horaSeg(ts); }
+function dur(s){ s=Math.max(0,Math.round(N(s))); if(s<60) return s+' s'; if(s<3600) return Math.floor(s/60)+' min '+(s%60? s%60+' s':'');
+  if(s<86400) return Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min'; return Math.floor(s/86400)+' d '+Math.floor(s%86400/3600)+' h'; }
+function relogio(s){ s=Math.max(0,Math.round(s)); return s>=60 ? Math.floor(s/60)+':'+d2(s%60) : s+' s'; }
+function ha(ts){ if(!ts) return 'nunca'; return 'há '+dur(agora()-ts); }
+function inicioDia(diasAtras=0){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-diasAtras); return Math.floor(d/1000); }
+function set(id, html){ const e=$(id); if(e && e._h!==html){ e.innerHTML=html; e._h=html; } }
+const ICO = {
+  casa:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  vendas:'<path d="M4 3h16v18l-3-2-3 2-2-2-2 2-3-2-3 2z"/><path d="M8 8h8M8 12h8"/>',
+  garrafa:'<path d="M9 2h6M10 2v3l-3 3v13h10V8l-3-3V2"/><path d="M7 13h10"/>',
+  chip:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  ajuste:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  lista:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>',
+  gota:'<path d="M12 2.5c-3.6 4.6-6.5 8.3-6.5 11.6a6.5 6.5 0 0 0 13 0c0-3.3-2.9-7-6.5-11.6z"/>',
+  play:'<path d="M7 4v16l13-8z"/>', stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  wifi:'<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/>',
+  alerta:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h0"/>',
+  moeda:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.8 1.8 0 0 1 0 3.5h-3a1.8 1.8 0 0 0 0 3.5h4"/>',
+  tanque:'<path d="M5 4h14v16H5z"/><path d="M5 12c2.5-1.5 4.5 1.5 7 0s4.5 1.5 7 0"/>',
+  raio:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  escudo:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  relogio:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+};
+const ic = (n, extra='') => `<svg class="ic" viewBox="0 0 24 24" ${extra}>${ICO[n]||''}</svg>`;
+
+/* ---------- meios de pagamento e status ---------- */
+const MEIOS = {
+  pix:    {n:'PIX',     c:'#0a7ea8', s:'PIX'},
+  debito: {n:'Débito',  c:'#7a5af5', s:'DÉB'},
+  credito:{n:'Crédito', c:'#e0582b', s:'CRÉ'},
+  moeda:  {n:'Moeda',   c:'#c38f00', s:'R$'},
+  manual: {n:'Manual',  c:'#64748b', s:'MAN'}
+};
+function meioDe(t){
+  const o = String(t.origem||'');
+  if (String(t.id||'').startsWith('manual')) return 'manual';
+  if (o === 'moeda') return 'moeda';
+  if (o.startsWith('manual')) return 'manual';
+  const p = S.mp[t.id] || {};
+  const tp = String(p.payment_type_id||'').toLowerCase();
+  if (tp.includes('credit')) return 'credito';
+  if (tp.includes('debit') || tp.includes('prepaid')) return 'debito';
+  return 'pix';
+}
+const STATUS = {
+  liberado:               ['Liberado','ok'],
+  estornado:              ['Estornado','neu'],
+  estorno_pendente:       ['Estorno na fila','alrt'],
+  estorno_simulado:       ['Estorno simulado','neu'],
+  estorno_falhou:         ['Estorno falhou','err'],
+  estorno_recusado:       ['Estorno recusado','err'],
+  aguardando_autorizacao: ['Aguardando você','alrt'],
+  ignorado_data_invalida: ['Data inválida','neu']
+};
+const tagStatus = s => { const x = STATUS[s] || [s||'—','neu']; return `<span class="tag ${x[1]}">${esc(x[0])}</span>`; };
+const MOTIVOS = {
+  valor_ok:'Valor certo', multi_garrafoes:'Vários garrafões', moeda_ok:'Pago em moedas',
+  manual:'Liberado pelo painel', liberacao_manual:'Liberado pelo painel (vários)',
+  valor_incorreto:'Valor diferente do preço', sistema_pausado:'Sistema estava desligado',
+  atraso_online:'Pagamento chegou atrasado', sem_cobertura:'Máquina estava sem internet',
+  fora_da_janela:'Fora do prazo de liberação', autorizado_usuario:'Autorizado por você'
+};
+const motivo = m => MOTIVOS[m] || String(m||'').replace(/_/g,' ');
+
+/* =====================================================================
+   DADOS DERIVADOS
+   ===================================================================== */
+function online(){ const hb=N(S.st.ultimo_heartbeat); return B(S.st.online) && hb>0 && agora()-hb < LIMITE_OFFLINE_SEG; }
+function lista(){ return Object.entries(S.trans).map(([k,v]) => ({...v, id:v.id||k})).sort((a,b)=>N(b.processado_em)-N(a.processado_em)); }
+function vendasEntre(ini, fim){ return lista().filter(t => N(t.processado_em)>=ini && N(t.processado_em)<fim); }
+function resumo(ts){
+  const r = {fat:0, vendas:0, garrafoes:0, manuais:0, estornado:0, nEstornos:0, porMeio:{pix:0,debito:0,credito:0,moeda:0}, qtdMeio:{pix:0,debito:0,credito:0,moeda:0}};
+  for (const t of ts){
+    const m = meioDe(t);
+    if (t.status === 'liberado'){
+      if (m === 'manual'){ r.manuais += N(t.garrafoes)||1; continue; }
+      r.fat += N(t.valor); r.vendas++; r.garrafoes += N(t.garrafoes)||1;
+      r.porMeio[m] += N(t.valor); r.qtdMeio[m]++;
+    } else if (t.status === 'estornado'){ r.estornado += N(t.valor_estornado||t.valor); r.nEstornos++; }
+  }
+  return r;
+}
+function pendentesAutorizacao(){ return lista().filter(t => t.status==='aguardando_autorizacao' && !S.fila[t.id]); }
+function pedidoAtual(){
+  const st = S.st, tot = N(st.doses_total);
+  if (!tot) return null;
+  return { id:st.pedido_atual||'', total:tot, atual:N(st.dose_atual), completos:N(st.doses_completas),
+           aberto:B(st.cronometro_aberto), proxima:N(st.proxima_dose_em), ciclo:S.ciclos[st.pedido_atual]||null };
+}
+function fimBomba(){
+  const p = pedidoAtual();
+  if (p && p.aberto && p.ciclo && p.ciclo.cronometros){
+    const c = p.ciclo.cronometros[p.atual];
+    if (c && c.inicio) return N(c.inicio) + (N(c.previsto_seg) || N(S.st.tempo_bomba_aplicado));
+  }
+  if (S.bombaDesde) return S.bombaDesde + N(S.st.tempo_bomba_aplicado || S.cfg.tempo_bomba_seg);
+  return 0;
+}
+const manualPendente = () => Object.keys(S.wh).find(k => k.startsWith(PREFIXO_MANUAL)) || null;
+const ocupada = () => B(S.st.bomba_ativa) || !!pedidoAtual() || !!manualPendente();
+/* config com dois nomes possíveis (o firmware da Janaína lê os dois; vale o do painel antigo) */
+const CFG_ALIAS = { multi_garrafao:'multi_garrafoes', intervalo_doses_seg:'pausa_entre_garrafoes_seg' };
+function cfgV(k){ const a = CFG_ALIAS[k]; return (a && S.cfg[a] !== undefined) ? S.cfg[a] : S.cfg[k]; }
+
+/* =====================================================================
+   COMANDOS
+   ===================================================================== */
+const quem = () => (S.user && S.user.email) || 'painel';
+async function gravar(fn, okMsg){
+  if (DEMO){ toast('(demonstração) ' + okMsg); return true; }
+  try { await fn(); toast(okMsg); return true; }
+  catch(e){ toast('Não foi possível enviar: ' + (e.code||e.message), true); return false; }
+}
+async function alternarSistema(){
+  const ligado = S.cfg.ligado !== false && S.cfg.ligado !== 'false';
+  if (ligado && !await confirmar('Desligar o sistema de vendas?',
+      'Enquanto estiver desligado, os pagamentos que chegarem <b>não liberam água</b> e ficam aguardando a sua decisão (ou são estornados, se essa opção estiver ligada em Ajustes).',
+      'Desligar', 'verm')) return;
+  if (DEMO) S.cfg.ligado = !ligado;
+  await gravar(() => ref('/config/ligado').set(!ligado), ligado ? 'Sistema desligado' : 'Sistema ligado');
+  desenhar();
+}
+async function liberarUm(){
+  const t = N(S.st.tempo_bomba_aplicado || S.cfg.tempo_bomba_seg);
+  if (!await confirmar('Liberar 1 garrafão?', `A bomba vai ligar por <b>${t} s</b>. Fica registrado como liberação manual (sem cobrança).`, 'Liberar água', 'verde')) return;
+  await gravar(() => ref('/comandos').update({ligar_bomba:true, ligar_bomba_por:quem()}), 'Comando enviado — a bomba liga em instantes');
+}
+async function pararBomba(){
+  if (!await confirmar('Parar a bomba agora?', 'A água para imediatamente. Num pedido de vários garrafões, o garrafão atual fica como incompleto e o próximo continua no tempo normal. Para cancelar os que faltam, use "Cancelar restantes".', 'Parar bomba', 'verm')) return;
+  await gravar(() => ref('/comandos').update({desligar_bomba:true}), 'Comando de parada enviado');
+}
+async function salvarTempo(){
+  const v = Math.min(300, Math.max(5, Math.round(UI.tempo)));
+  if (DEMO){ S.cfg.tempo_bomba_seg = v; S.st.tempo_bomba_aplicado = v; }
+  if (await gravar(() => ref('/config/tempo_bomba_seg').set(v), `Tempo de bomba: ${v} s`)) UI.tempoSujo = false;
+  desenhar();
+}
+function mudarTempo(d){ UI.tempo = Math.min(300, Math.max(5, N(UI.tempo) + d)); UI.tempoSujo = UI.tempo !== N(S.cfg.tempo_bomba_seg); desenhar(); }
+function tempoPreset(v){ UI.tempo = v; UI.tempoSujo = v !== N(S.cfg.tempo_bomba_seg); desenhar(); }
+function maxGarrafoes(){ return Math.max(1, N(S.st.max_garrafoes_aplicado || S.cfg.max_garrafoes || 5)); }
+function mudarQtd(d){ UI.qtd = Math.min(maxGarrafoes(), Math.max(2, UI.qtd + d)); desenhar(); }
+function qtdPreset(v){ UI.qtd = Math.min(maxGarrafoes(), v); desenhar(); }
+/* A máquina da Janaína não tem comando de vários garrafões: o painel cria um pedido no
+   mesmo lugar onde chegam os pagamentos do webhook, com o valor exato de N garrafões.
+   A ESP32 trata como um pagamento normal (tempo de bomba + pausa entre garrafões).
+   O número começa com "manual_painel_" e por isso fica FORA do faturamento aqui. */
+function motivoNaoLibera(n){
+  if (!online()) return 'A máquina está sem sinal.';
+  if (!(S.cfg.ligado !== false && S.cfg.ligado !== 'false')) return 'As vendas estão desligadas: ligue antes de liberar.';
+  if (!B(S.st.multi_ativo_aplicado)) return 'A venda de vários garrafões está desligada na máquina. Ligue em Ajustes.';
+  if (!(N(S.cfg.valor) > 0)) return 'O preço do garrafão não está configurado.';
+  if (n > maxGarrafoes()) return `O máximo por pedido é ${maxGarrafoes()}.`;
+  if (manualPendente()) return 'Já existe uma liberação esperando a máquina.';
+  if (ocupada()) return 'A máquina está ocupada com outro pedido.';
+  return '';
+}
+async function liberarVarios(){
+  const n = UI.qtd, t = N(S.st.tempo_bomba_aplicado || S.cfg.tempo_bomba_seg), iv = N(S.st.intervalo_doses_aplicado || cfgV('intervalo_doses_seg'));
+  const erro = motivoNaoLibera(n);
+  if (erro){ toast(erro, true); return; }
+  if (!await confirmar(`Liberar ${n} garrafões?`,
+      `Cada garrafão enche por <b>${t} s</b>, com <b>${iv} s</b> para trocar entre um e outro. Fica registrado como <b>liberação manual</b> (sem cobrança) e não entra no faturamento deste painel.`,
+      `Liberar ${n} garrafões`, 'verde')) return;
+  const erro2 = motivoNaoLibera(n);              // a situação pode ter mudado com a janela aberta
+  if (erro2){ toast(erro2, true); return; }
+  const ts = agora(), id = PREFIXO_MANUAL + ts;
+  const valor = Math.round(N(S.cfg.valor) * 100) * n / 100;   // valor EXATO de n garrafões
+  if (DEMO){ S.wh[id] = {valor}; desenhar(); setTimeout(() => { delete S.wh[id]; desenhar(); }, 4000); toast(`(demonstração) liberando ${n} garrafões — R$ ${valor.toFixed(2)}`); return; }
+  try {
+    await ref('/webhook_pagamentos/' + id).set({
+      id, valor, status:'approved', tipo:'manual_painel', metodo:'painel',
+      data_aprovacao:new Date(ts*1000).toISOString(), aprovado_utc:ts, criado_utc:ts, recebido_utc:ts,
+      atraso_webhook_seg:0, consulta_ms:0, via:'painel/' + quem(), external_reference:'', processado:false,
+      garrafoes:n, pedido_por:quem()
+    });
+    toast(`Liberando ${n} garrafões — a máquina começa em instantes`);
+  } catch(e){
+    toast(String(e.code||e.message).toUpperCase().includes('PERMISSION')
+      ? 'O Firebase não deixou o painel criar o pedido (permissão em webhook_pagamentos).'
+      : 'Não foi possível enviar: ' + (e.code||e.message), true);
+  }
+}
+async function cancelarPendente(){
+  const k = manualPendente(); if (!k) return;
+  if (!await confirmar('Cancelar a liberação?', 'A máquina ainda não pegou este pedido. Ele vai ser apagado.', 'Cancelar liberação', 'verm')) return;
+  if (DEMO){ delete S.wh[k]; desenhar(); toast('(demonstração) liberação cancelada'); return; }
+  await gravar(() => ref('/webhook_pagamentos/' + k).remove(), 'Liberação cancelada');
+}
+async function cancelarFila(){
+  if (!await confirmar('Cancelar os garrafões restantes?', 'A bomba para e os garrafões que ainda não começaram são cancelados.', 'Cancelar restantes', 'verm')) return;
+  await gravar(() => ref('/comandos').update({cancelar_fila:true}), 'Garrafões restantes cancelados');
+}
+async function reabastecer(){
+  const cap = N(S.st.reservatorio_capacidade_l || S.cfg.reservatorio_capacidade_l);
+  if (!await confirmar('Reservatório cheio?', `Marca o reservatório como cheio (<b>${cap} L</b>). Use depois de encher a caixa.`, 'Marcar como cheio', 'verde')) return;
+  await gravar(() => ref('/comandos').update({reabastecer_reservatorio:true}), 'Reservatório marcado como cheio');
+}
+async function definirNivel(){
+  const cap = N(S.st.reservatorio_capacidade_l || S.cfg.reservatorio_capacidade_l);
+  const v = await confirmar('Ajustar o nível do reservatório', `Quantos litros tem agora? (capacidade ${cap} L)`, 'Salvar nível', '', {tipo:'number', min:0, max:cap||100000, valor:Math.round(N(S.st.reservatorio_litros))});
+  if (v === false || v === '' || isNaN(Number(v))) return;
+  await gravar(() => ref('/comandos').update({reservatorio_definir_l:Number(v)}), `Nível ajustado para ${v} L`);
+}
+async function soltarFreio(){
+  if (!await confirmar('Reativar os estornos automáticos?', 'A proteção parou os estornos porque passou do limite configurado. Reative só se tiver conferido que está tudo certo.', 'Reativar', '')) return;
+  await gravar(() => ref('/comandos').update({reativar_freio:true, reativar_freio_por:quem()}), 'Proteção liberada');
+}
+async function estornar(id){
+  const t = S.trans[id] || {};
+  if (!await confirmar('Devolver o dinheiro?', `O pagamento <b>${esc(id)}</b> de <b>${brl(t.valor)}</b> vai ser estornado pelo Mercado Pago. O cliente recebe o valor de volta.`, 'Estornar', 'verm')) return;
+  await gravar(() => ref('/fila_estornos/'+id).set({motivo:'autorizado_usuario', tentativas:0, proxima_tentativa:0, criado_em:agora()}), 'Estorno enviado para a fila');
+  fecharModal();
+}
+
+/* =====================================================================
+   MODAL / TOAST
+   ===================================================================== */
+let resolverModal = null;
+function abrirModal(html){ $('modalCx').innerHTML = html; $('modal').hidden = false; }
+function fecharModal(v=false){ $('modal').hidden = true; if (resolverModal){ const r=resolverModal; resolverModal=null; r(v); } }
+function confirmar(titulo, texto, botao, cor, entrada){
+  return new Promise(res => {
+    resolverModal = res;
+    abrirModal(`<h3>${esc(titulo)}<button onclick="fecharModal()">×</button></h3><p>${texto}</p>
+      ${entrada ? `<label class="campo"><input id="mEntrada" type="${entrada.tipo}" min="${entrada.min}" max="${entrada.max}" value="${entrada.valor}" inputmode="decimal"></label>` : ''}
+      <div class="acoes"><button class="btn claro" onclick="fecharModal()">Voltar</button>
+      <button class="btn ${cor}" onclick="fecharModal(${entrada ? "$('mEntrada').value" : 'true'})">${esc(botao)}</button></div>`);
+    if (entrada) setTimeout(() => $('mEntrada').select(), 50);
+  });
+}
+let tmToast = 0;
+function toast(msg, erro){ const t=$('toast'); t.textContent=msg; t.className='vis'+(erro?' err':''); clearTimeout(tmToast); tmToast=setTimeout(()=>t.className='',3200); }
+
+/* =====================================================================
+   NAVEGAÇÃO
+   ===================================================================== */
+const PAGINAS = [
+  {id:'inicio',  n:'Início',   i:'casa'},
+  {id:'vendas',  n:'Vendas',   i:'vendas'},
+  {id:'pedidos', n:'Pedidos',  i:'garrafa'},
+  {id:'maquina', n:'Máquina',  i:'chip'},
+  {id:'ajustes', n:'Ajustes',  i:'ajuste'},
+  {id:'logs',    n:'Registros',i:'lista'}
+];
+function montarNav(){
+  const h = PAGINAS.map(p => `<button data-pag="${p.id}" onclick="navegar('${p.id}')">${ic(p.i)}<span>${p.n}</span>${p.id==='vendas'?'<span class="cont" data-cont hidden></span>':''}</button>`).join('');
+  $('navLat').innerHTML = h; $('navAbas').innerHTML = h;
+}
+function navegar(p){
+  if (UI.pag === 'ajustes' && p !== 'ajustes' && Object.keys(UI.cfgSuja).length && !window.confirm('Há ajustes não salvos. Sair mesmo assim?')) return;
+  if (p !== 'ajustes') UI.cfgSuja = {};
+  UI.pag = p;
+  document.querySelectorAll('[data-pag]').forEach(b => b.classList.toggle('ativo', b.dataset.pag === p));
+  $('tituloPag').textContent = PAGINAS.find(x => x.id === p).n;
+  const c = $('conteudo'); c.innerHTML = ''; c._h = null;
+  c.innerHTML = PG[p].shell ? PG[p].shell() : '';
+  PG[p].fill();
+  desenharAlertas();
+  tique();
+  window.scrollTo(0, 0);
+  if (location.hash !== '#'+p) history.pushState(null, '', '#'+p);
+}
+window.addEventListener('popstate', () => {
+  const h = location.hash.slice(1);
+  if (S.carregado && h !== UI.pag && PAGINAS.some(p => p.id === h)) navegar(h);
+});
+let pend = false;
+function desenhar(){ if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; if (!S.carregado) return; PG[UI.pag].fill(); desenharAlertas(); }); }
+
+/* ---------- relógio: status do topo e contagens regressivas ---------- */
+function tique(){
+  const on = online(), hb = N(S.st.ultimo_heartbeat);
+  $('pontoSt').className = 'ponto ' + (S.carregado ? (on ? 'on' : 'off') : '');
+  $('txtSt').textContent = !S.carregado ? 'Conectando…' : on ? 'Máquina online' : 'Máquina offline · ' + ha(hb);
+  document.querySelectorAll('[data-ate]').forEach(e => { e.textContent = relogio(N(e.dataset.ate) - agora()); });
+  document.querySelectorAll('[data-ha]').forEach(e => { e.textContent = ha(N(e.dataset.ha)); });
+  document.querySelectorAll('[data-pct]').forEach(e => {
+    const fim = N(e.dataset.pct), tot = N(e.dataset.tot) || 1;
+    e.style.setProperty('--n', Math.min(100, Math.max(8, 100 - (fim - agora()) / tot * 100)) + '%');
+  });
+}
+
+/* ---------- alertas ---------- */
+function desenharAlertas(){
+  const a = [];
+  if (S.carregado && !online()) a.push(['err', ic('wifi'), `Máquina sem sinal ${ha(N(S.st.ultimo_heartbeat))}. Comandos ficam esperando ela voltar.`]);
+  if (S.cfg.ligado === false || S.cfg.ligado === 'false') a.push(['err', ic('alerta'), 'Sistema de vendas DESLIGADO — pagamentos não liberam água.', ['Ligar', "alternarSistema()"]]);
+  const pend = pendentesAutorizacao();
+  if (pend.length) a.push(['alrt', ic('alerta'), `${pend.length} pagamento(s) aguardando a sua decisão.`, ['Ver', "UI.status='aguardando_autorizacao';UI.periodo='30';navegar('vendas')"]]);
+  if (B(S.st.freio_ativo)) a.push(['alrt', ic('escudo'), `Estornos automáticos pausados pela proteção (${esc(S.st.freio_motivo||'limite')}).`, ['Reativar', 'soltarFreio()']]);
+  const est = String(S.st.reservatorio_estado||'');
+  if (est.startsWith('crit')) a.push(['err', ic('tanque'), `Reservatório CRÍTICO: ${Math.round(N(S.st.reservatorio_pct))}% (${Math.round(N(S.st.reservatorio_litros))} L).`, ['Encheu', 'reabastecer()']]);
+  else if (est.startsWith('alert')) a.push(['alrt', ic('tanque'), `Reservatório baixo: ${Math.round(N(S.st.reservatorio_pct))}%.`]);
+  if (B(S.st.modo_simulacao_aplicado)) a.push(['info', ic('alerta'), 'Modo simulação ligado: estornos não são feitos de verdade.']);
+  if (S.carregado && !N(S.cfg.valor)) a.push(['err', ic('moeda'), 'Preço do garrafão não configurado — pagamentos ficam em espera.', ['Ajustar', "navegar('ajustes')"]]);
+  set('alertas', a.map(x => `<div class="alerta ${x[0]}">${x[1]}<span>${x[2]}</span>${x[3] ? `<button onclick="${x[3][1]}">${x[3][0]}</button>` : ''}</div>`).join(''));
+  document.querySelectorAll('[data-cont]').forEach(e => { e.hidden = !pend.length; e.textContent = pend.length; });
+}
+
+/* =====================================================================
+   COMPONENTES
+   ===================================================================== */
+function barras(dados, cor){
+  const mx = Math.max(1, ...dados.map(x => x.v));
+  return `<div class="barras">${dados.map(x => `<div class="bcol" title="${esc(x.t||'')}"><div class="bv ${x.v?'':'zero'}" style="height:${(x.v/mx*100).toFixed(1)}%;${x.v&&cor?'background:'+cor:''}"></div><span>${esc(x.r)}</span></div>`).join('')}</div>`;
+}
+function porHora(ts){
+  const h = new Array(24).fill(0), q = new Array(24).fill(0);
+  ts.forEach(t => { if (t.status==='liberado' && meioDe(t)!=='manual'){ const x=new Date(N(t.processado_em)*1000).getHours(); h[x]+=N(t.valor); q[x]++; }});
+  return h.map((v,i) => ({v, r: i%3===0 ? d2(i)+'h' : '', t:`${d2(i)}h: ${q[i]} venda(s) — ${brl(v)}`}));
+}
+function porDia(dias){
+  const out = [];
+  for (let i = dias-1; i >= 0; i--){
+    const ini = inicioDia(i), r = resumo(vendasEntre(ini, ini+86400));
+    const lbl = dias <= 7 ? ['dom','seg','ter','qua','qui','sex','sáb'][new Date(ini*1000).getDay()] : ((dias-1-i)%5===0 || i===0 ? dataCurta(ini) : '');
+    out.push({v:r.fat, r:lbl, t:`${dataCurta(ini)}: ${r.vendas} venda(s) — ${brl(r.fat)}`});
+  }
+  return out;
+}
+function blocoMeios(r){
+  const tot = Object.values(r.porMeio).reduce((a,b)=>a+b,0) || 1;
+  const k = ['pix','debito','credito'];
+  return `<div class="meios">${k.map(m => `<i style="width:${r.porMeio[m]/tot*100}%;background:${MEIOS[m].c}"></i>`).join('')}</div>
+    <div class="legenda">${k.map(m => `<div><s style="background:${MEIOS[m].c}"></s>${MEIOS[m].n} <small class="sub">(${r.qtdMeio[m]})</small><b class="num">${brl(r.porMeio[m])}</b></div>`).join('')}</div>`;
+}
+function itemVenda(t){
+  const m = meioDe(t), M = MEIOS[m];
+  const g = N(t.garrafoes) || 1;
+  return `<div class="item" onclick="detalheVenda('${esc(t.id)}')">
+    <div class="ico" style="background:${M.c}">${M.s}</div>
+    <div class="meio"><b>${M.n}${g>1?` · ${g} garrafões`:''}</b><small>${dataHora(N(t.processado_em))} · ${esc(m==='manual' ? 'Liberado pelo painel' : motivo(t.motivo))}</small></div>
+    <div class="valor num">${m==='manual'?'—':brl(t.valor)}<small>${tagStatus(t.status)}</small></div></div>`;
+}
+function kpi(rot, val, comp, compVal){
+  let em = '';
+  if (comp !== undefined){
+    const dif = compVal ? (N(val.n) - compVal) / compVal * 100 : 0;
+    em = `<em class="${!compVal ? '' : dif>=0 ? 'sobe' : 'desce'}">${comp}${compVal ? ` (${dif>=0?'+':''}${dif.toFixed(0)}%)` : ''}</em>`;
+  }
+  return `<div class="kpi"><small>${rot}</small><b class="num">${val.t}</b>${em}</div>`;
+}
+function sinalWifi(r){ r = N(r); if (!r) return '—'; const q = r > -60 ? 'ótimo' : r > -70 ? 'bom' : r > -80 ? 'fraco' : 'muito fraco'; return `${q} (${r} dBm)`; }
+
+/* =====================================================================
+   PÁGINAS
+   ===================================================================== */
+const PG = {};
+
+/* ---------------- INÍCIO ---------------- */
+PG.inicio = {
+  shell: () => `<div class="grade">
+      <div class="card s7" id="i-ctl"></div>
+      <div class="card s5" id="i-multi"></div>
+      <div class="s12 kpis" id="i-kpi"></div>
+      <div class="card s4" id="i-res"></div>
+      <div class="card s8" id="i-graf"></div>
+      <div class="card s7" id="i-ult"></div>
+      <div class="card s5" id="i-maq"></div>
+    </div>`,
+  fill(){
+    const st = S.st, cfg = S.cfg, on = online();
+    const ligado = !(cfg.ligado === false || cfg.ligado === 'false');
+    const bomba = B(st.bomba_ativa), ped = pedidoAtual();
+    if (UI.tempo === null || !UI.tempoSujo) UI.tempo = N(cfg.tempo_bomba_seg) || 30;
+    const ap = N(st.tempo_bomba_aplicado);
+
+    /* --- controle --- */
+    const fim = fimBomba(), totB = N(st.tempo_bomba_aplicado || cfg.tempo_bomba_seg) || 1;
+    let tit = 'Bomba parada', det = on ? 'Pronta para a próxima venda' : 'Máquina sem sinal';
+    if (bomba){
+      tit = ped ? `Enchendo garrafão ${ped.atual} de ${ped.total}` : 'Enchendo garrafão';
+      det = fim ? `<span class="cron num" data-ate="${fim}">${relogio(fim-agora())}</span>` : 'Bomba ligada';
+    } else if (ped && ped.proxima){
+      tit = `Troque o garrafão (${ped.atual + 1} de ${ped.total})`;
+      det = `Próximo começa em <b class="num" data-ate="${ped.proxima}">${relogio(ped.proxima-agora())}</b>`;
+    }
+    set('i-ctl', `
+      <h3>${ic('raio')} Controle da máquina</h3>
+      <div class="sistema ${ligado?'on':'off'}">
+        <div><b>${ligado ? 'Vendas ligadas' : 'Vendas desligadas'}</b><span class="sub">${ligado ? 'Pagamentos liberam água automaticamente' : 'Pagamentos não liberam água'}</span></div>
+        <button class="sw ${ligado?'on':''}" onclick="alternarSistema()" aria-label="Ligar ou desligar vendas"></button>
+      </div>
+      <div class="bomba">
+        <div class="circ ${bomba?'ativa':''}" ${bomba&&fim?`data-pct="${fim}" data-tot="${totB}"`:''}>${ic('gota')}</div>
+        <div><div class="tit">${tit}</div><div class="sub">${det}</div></div>
+      </div>
+      <div class="dupla">
+        <button class="btn verde" onclick="liberarUm()" ${!on||ocupada()?'disabled':''}>${ic('play')} Liberar 1 garrafão</button>
+        <button class="btn verm" onclick="pararBomba()" ${!bomba?'disabled':''}>${ic('stop')} Parar bomba</button>
+      </div>
+      <div class="sep"></div>
+      <div class="rotulo">Tempo de bomba (por garrafão)</div>
+      <div class="passo">
+        <button onclick="mudarTempo(-5)" aria-label="menos 5">−5</button>
+        <button onclick="mudarTempo(-1)" aria-label="menos 1">−</button>
+        <div class="val num">${UI.tempo}<small> s</small></div>
+        <button onclick="mudarTempo(1)" aria-label="mais 1">+</button>
+        <button onclick="mudarTempo(5)" aria-label="mais 5">+5</button>
+      </div>
+      <div class="chips">${[30,45,60,90,120].map(v => `<button class="chip ${UI.tempo===v?'ativo':''}" onclick="tempoPreset(${v})">${v} s</button>`).join('')}</div>
+      ${UI.tempoSujo ? `<button class="btn larg" style="margin-top:12px" onclick="salvarTempo()">Salvar ${UI.tempo} s</button>` : ''}
+      <div class="aplicado ${ap && ap===N(cfg.tempo_bomba_seg)?'ok':'esp'}">${ap && ap===N(cfg.tempo_bomba_seg)
+        ? `✓ Máquina usando ${ap} s` : `⏳ Aguardando a máquina aplicar ${N(cfg.tempo_bomba_seg)} s${ap?` (usando ${ap} s)`:''}`}</div>
+      <div class="sub" style="margin-top:6px">Preço do garrafão: <b>${brl(cfg.valor)}</b> · <a href="#" onclick="navegar('ajustes');return false">alterar</a></div>`);
+
+    /* --- multigarrafões --- */
+    const mx = maxGarrafoes();
+    if (UI.qtd > mx) UI.qtd = mx;
+    if (UI.qtd < 2) UI.qtd = Math.min(2, mx);
+    const tb = N(st.tempo_bomba_aplicado || cfg.tempo_bomba_seg), iv = N(st.intervalo_doses_aplicado || cfgV('intervalo_doses_seg'));
+    let corpo;
+    const pend = manualPendente();
+    if (pend && !ped){
+      const w = S.wh[pend] || {};
+      corpo = `<div class="resumoMulti">⏳ Liberação de <b>${N(w.garrafoes) || Math.round(N(w.valor)/(N(cfg.valor)||1))} garrafões</b> enviada. Esperando a máquina começar (normalmente 1 a 3 segundos)…</div>
+        <button class="btn claro larg" onclick="cancelarPendente()">Cancelar liberação</button>`;
+    } else if (ped){
+      const g = [];
+      for (let i = 1; i <= ped.total; i++){
+        const c = i <= ped.completos ? 'feito' : (i === ped.atual && bomba) ? 'atual' : (i <= ped.atual ? 'feito' : 'fila');
+        g.push(`<div class="garrafa ${c}"><i></i><b>${i}</b></div>`);
+      }
+      const orig = String(ped.id).startsWith('manual') ? 'manual' : ped.ciclo ? ped.ciclo.origem : '';
+      corpo = `<div class="sub">Pedido em andamento ${orig ? '· ' + esc(orig.startsWith('manual')?'liberado pelo painel':'Mercado Pago') : ''}</div>
+        <div class="garrafas">${g.join('')}</div>
+        <div class="resumoMulti"><b>${ped.completos}</b> de <b>${ped.total}</b> garrafões completos${ped.proxima && !bomba ? ` · próximo em <b class="num" data-ate="${ped.proxima}">${relogio(ped.proxima-agora())}</b>` : ''}</div>
+        <button class="btn verm larg" onclick="cancelarFila()">Cancelar restantes</button>`;
+    } else if (mx < 2){
+      corpo = `<div class="vazio">O máximo de garrafões por pedido está em 1.<br><a href="#" onclick="navegar('ajustes');return false">Aumentar em Ajustes</a></div>`;
+    } else {
+      const totSeg = UI.qtd * tb + (UI.qtd - 1) * iv;
+      corpo = `<div class="rotulo">Quantidade</div>
+        <div class="passo">
+          <button onclick="mudarQtd(-1)" aria-label="menos um">−</button>
+          <div class="val num">${UI.qtd}<small> garrafões</small></div>
+          <button onclick="mudarQtd(1)" aria-label="mais um">+</button>
+        </div>
+        <div class="chips">${[2,3,4,5,6,8,10].filter(v=>v<=mx).map(v => `<button class="chip ${UI.qtd===v?'ativo':''}" onclick="qtdPreset(${v})">${v}</button>`).join('')}</div>
+        <div class="resumoMulti">Cada um enche por <b>${tb} s</b> com <b>${iv} s</b> para trocar · total ≈ <b>${dur(totSeg)}</b><br>Liberação manual: não entra no faturamento · máximo ${mx}</div>
+        ${(() => { const m = motivoNaoLibera(UI.qtd); return m ? `<div class="sub" style="color:var(--alrt);margin-bottom:8px">${esc(m)}</div>` : ''; })()}
+        <button class="btn larg" onclick="liberarVarios()" ${motivoNaoLibera(UI.qtd)?'disabled':''}>${ic('garrafa')} Liberar ${UI.qtd} garrafões</button>`;
+    }
+    set('i-multi', `<h3>${ic('garrafa')} Vários garrafões <span class="dir">${B(st.multi_ativo_aplicado)?'venda de vários: ligada':'venda de vários: desligada'}</span></h3>${corpo}`);
+
+    /* --- indicadores --- */
+    const hoje = resumo(vendasEntre(inicioDia(0), agora()+60));
+    const hAgora = agora() - inicioDia(0);
+    const ontemMesmo = resumo(vendasEntre(inicioDia(1), inicioDia(1) + hAgora));
+    set('i-kpi', [
+      kpi('Faturamento hoje', {t:brl(hoje.fat), n:hoje.fat}, `ontem até agora ${brl(ontemMesmo.fat)}`, ontemMesmo.fat),
+      kpi('Vendas hoje', {t:hoje.vendas, n:hoje.vendas}, `ontem até agora ${ontemMesmo.vendas}`, ontemMesmo.vendas),
+      kpi('Garrafões hoje', {t:hoje.garrafoes, n:hoje.garrafoes}, `${hoje.manuais} manual(is) · ${N(st.entregas_dia)} entregas no dia`),
+      kpi('Ticket médio', {t:brl(hoje.vendas ? hoje.fat/hoje.vendas : 0)}, hoje.nEstornos ? `${hoje.nEstornos} estorno(s): ${brl(hoje.estornado)}` : 'nenhum estorno hoje')
+    ].join(''));
+
+    /* --- reservatório --- */
+    const pct = Math.max(0, Math.min(100, N(st.reservatorio_pct))), est = String(st.reservatorio_estado||'ok');
+    const clsT = est.startsWith('crit') ? 'critico' : est.startsWith('alert') ? 'alerta' : '';
+    const lpv = N(st.litros_por_venda_aplicado || cfg.litros_por_venda) || 20;
+    set('i-res', `<h3>${ic('tanque')} Reservatório</h3>
+      <div class="resv"><div class="tanque"><i class="${clsT}" style="height:${pct}%"></i><b class="num">${Math.round(pct)}%</b></div>
+      <div class="info"><div class="grande num">${Math.round(N(st.reservatorio_litros))} L</div>
+        <div class="sub">de ${Math.round(N(st.reservatorio_capacidade_l))} L · ${clsT==='critico'?'<b style="color:var(--err)">crítico</b>':clsT==='alerta'?'<b style="color:var(--alrt)">baixo</b>':'<b style="color:var(--ok)">bom</b>'}</div>
+        <div class="sub" style="margin-top:6px">Dá para ~<b>${Math.floor(N(st.reservatorio_litros)/lpv)}</b> garrafões (${lpv} L cada)</div></div></div>
+      <div class="dupla" style="margin-top:14px"><button class="btn contorno peq" onclick="reabastecer()">Encheu a caixa</button><button class="btn claro peq" onclick="definirNivel()">Ajustar litros</button></div>`);
+
+    /* --- gráfico --- */
+    set('i-graf', `<h3>${ic('vendas')} Vendas de hoje por hora <span class="dir">${brl(hoje.fat)}</span></h3>${barras(porHora(vendasEntre(inicioDia(0), agora()+60)))}<div class="sep"></div>${blocoMeios(hoje)}`);
+
+    /* --- últimas --- */
+    const ult = lista().slice(0, 8);
+    set('i-ult', `<h3>${ic('lista')} Últimos pagamentos <span class="dir"><a href="#" onclick="navegar('vendas');return false">ver todos</a></span></h3>
+      <div class="lista">${ult.length ? ult.map(itemVenda).join('') : '<div class="vazio">Nenhum pagamento ainda</div>'}</div>`);
+
+    /* --- máquina --- */
+    set('i-maq', `<h3>${ic('chip')} Máquina</h3>
+      <div class="linha"><span>Situação</span><b>${on ? '<span class="tag ok">online</span>' : '<span class="tag err">offline</span>'}</b></div>
+      <div class="linha"><span>Último sinal</span><b data-ha="${N(st.ultimo_heartbeat)}">${ha(N(st.ultimo_heartbeat))}</b></div>
+      <div class="linha"><span>Wi-Fi</span><b>${sinalWifi(st.rssi)}</b></div>
+      <div class="linha"><span>Mercado Pago</span><b>${B(st.mp_modo_rapido) ? 'rápido' : '<span style="color:var(--alrt)">lento</span>'} · ${N(st.mp_ultima_total_ms)} ms</b></div>
+      <div class="linha"><span>Avisos de pagamento (webhook)</span><b class="num">${N(st.webhook_recebidos)}</b></div>
+      <div class="linha"><span>Versão</span><b>${esc(st.versao||'—')}</b></div>`);
+  }
+};
+
+/* ---------------- VENDAS ---------------- */
+PG.vendas = {
+  shell: () => `
+    <div class="filtros">
+      <div class="seg">${[['hoje','Hoje'],['ontem','Ontem'],['7','7 dias'],['30','30 dias']].map(([v,n]) => `<button data-per="${v}" class="${UI.periodo===v?'ativo':''}" onclick="UI.periodo='${v}';document.querySelectorAll('[data-per]').forEach(b=>b.classList.toggle('ativo',b.dataset.per==='${v}'));UI.limite=60;PG.vendas.fill()">${n}</button>`).join('')}</div>
+      <select onchange="UI.meio=this.value;PG.vendas.fill()"><option value="todos">Todos os meios</option>${Object.entries(MEIOS).filter(([k]) => k !== 'moeda').map(([k,m]) => `<option value="${k}" ${UI.meio===k?'selected':''}>${m.n}</option>`).join('')}</select>
+      <select onchange="UI.status=this.value;PG.vendas.fill()"><option value="todos">Todas as situações</option>${Object.entries(STATUS).map(([k,s]) => `<option value="${k}" ${UI.status===k?'selected':''}>${s[0]}</option>`).join('')}</select>
+      <input type="search" placeholder="Buscar pelo número do pagamento" value="${esc(UI.busca)}" oninput="UI.busca=this.value;PG.vendas.fill()">
+    </div>
+    <div id="v-pend"></div>
+    <div class="kpis" id="v-kpi"></div>
+    <div class="grade" style="margin-top:16px">
+      <div class="card s8" id="v-graf"></div>
+      <div class="card s4" id="v-meio"></div>
+      <div class="card s12" id="v-lista"></div>
+    </div>`,
+  fill(){
+    let ini, fim = agora() + 60;
+    if (UI.periodo === 'hoje') ini = inicioDia(0);
+    else if (UI.periodo === 'ontem'){ ini = inicioDia(1); fim = inicioDia(0); }
+    else ini = inicioDia(N(UI.periodo) - 1);
+    const doPeriodo = vendasEntre(ini, fim);
+    const r = resumo(doPeriodo);
+    const nomeP = {hoje:'hoje', ontem:'ontem', '7':'nos últimos 7 dias', '30':'nos últimos 30 dias'}[UI.periodo];
+
+    const pend = pendentesAutorizacao();
+    set('v-pend', pend.length ? `<div class="card" style="margin-bottom:16px;border-color:#f3cf8f;background:#fffaf0">
+      <h3>${ic('alerta')} Aguardando a sua decisão <span class="dir">${pend.length}</span></h3>
+      <p class="sub" style="margin-bottom:8px">Pagamentos que não liberaram água automaticamente. Libere a água manualmente ou devolva o dinheiro.</p>
+      <div class="lista">${pend.map(itemVenda).join('')}</div></div>` : '');
+
+    set('v-kpi', [
+      kpi('Faturamento ' + nomeP, {t:brl(r.fat)}),
+      kpi('Vendas', {t:r.vendas}),
+      kpi('Garrafões vendidos', {t:r.garrafoes}, `${r.manuais} liberado(s) manualmente`),
+      kpi('Estornos', {t:brl(r.estornado)}, `${r.nEstornos} estorno(s)`)
+    ].join(''));
+
+    const umDia = UI.periodo === 'hoje' || UI.periodo === 'ontem';
+    set('v-graf', `<h3>${ic('vendas')} ${umDia ? 'Por hora' : 'Por dia'} <span class="dir">ticket médio ${brl(r.vendas ? r.fat/r.vendas : 0)}</span></h3>${barras(umDia ? porHora(doPeriodo) : porDia(N(UI.periodo)))}`);
+    set('v-meio', `<h3>${ic('moeda')} Por meio de pagamento</h3>${blocoMeios(r)}`);
+
+    const b = UI.busca.trim().toLowerCase();
+    const filtr = doPeriodo.filter(t => (UI.meio==='todos' || meioDe(t)===UI.meio) && (UI.status==='todos' || t.status===UI.status) && (!b || String(t.id).toLowerCase().includes(b)));
+    set('v-lista', `<h3>${ic('lista')} Pagamentos <span class="dir">${filtr.length} encontrado(s)</span></h3>
+      <div class="lista">${filtr.length ? filtr.slice(0, UI.limite).map(itemVenda).join('') : '<div class="vazio">Nada encontrado com esses filtros</div>'}</div>
+      ${filtr.length > UI.limite ? `<button class="btn claro larg" style="margin-top:12px" onclick="UI.limite+=60;PG.vendas.fill()">Mostrar mais</button>` : ''}`);
+  }
+};
+function detalheVenda(id){
+  const t = {...(S.trans[id]||{}), id}, p = S.mp[id], m = meioDe(t);
+  const L = (a, b) => b === undefined || b === '' || b === null ? '' : `<div class="linha"><span>${a}</span><b>${b}</b></div>`;
+  let acoes = '';
+  if (t.status === 'aguardando_autorizacao' && !S.fila[id] && m !== 'manual')
+    acoes = `<div class="acoes"><button class="btn verde" onclick="fecharModal();liberarUm()">Liberar água</button><button class="btn verm" onclick="estornar('${esc(id)}')">Devolver dinheiro</button></div>`;
+  abrirModal(`<h3><span class="tag" style="background:${MEIOS[m].c};color:#fff">${MEIOS[m].n}</span> ${m==='manual'?'Liberação manual':brl(t.valor)}<button onclick="fecharModal()">×</button></h3>
+    <div style="margin:6px 0 12px">${tagStatus(t.status)}</div>
+    ${L('Pagamento', esc(id))}
+    ${L('Motivo', esc(motivo(t.motivo)))}
+    ${L('Garrafões', N(t.garrafoes) || 1)}
+    ${L('Pago em', t.data_pagamento_utc ? dataHora(N(t.data_pagamento_utc)) : '')}
+    ${L('Processado em', dataHora(N(t.processado_em)))}
+    ${N(t.minutos_atraso) > 0 ? L('Atraso', t.minutos_atraso + ' min') : ''}
+    ${L('Preço na hora', t.valor_esperado ? brl(t.valor_esperado) : '')}
+    ${L('Autorizado por', esc(t.autorizado_por||''))}
+    ${t.status==='estornado' ? L('Estornado em', dataHora(N(t.estornado_em))) + L('Valor devolvido', brl(t.valor_estornado)) : ''}
+    ${t.ultimo_erro ? L('Último erro', esc(t.ultimo_erro)) : ''}
+    ${p ? L('Forma (Mercado Pago)', esc([p.payment_type_id, p.payment_method_id].filter(Boolean).join(' · '))) +
+          L('Visto pela máquina', N(p.atraso_aprovacao_deteccao_seg) >= 0 && p.atraso_aprovacao_deteccao_seg !== undefined ? p.atraso_aprovacao_deteccao_seg + ' s depois de aprovado' : '') +
+          L('Água liberada', p.latencia_aprovacao_bomba_seg !== undefined ? p.latencia_aprovacao_bomba_seg + ' s depois de aprovado' : '') +
+          L('Decisão', esc(p.decisao||'')) : ''}
+    ${acoes}`);
+}
+
+/* ---------------- PEDIDOS (ciclos) ---------------- */
+PG.pedidos = {
+  fill(){
+    const cs = Object.entries(S.ciclos).map(([k,v]) => ({...v, id:v.id||k})).sort((a,b) => N(b.iniciado_em)-N(a.iniciado_em));
+    const ST = {em_andamento:['Em andamento','azul'], concluido:['Concluído','ok'], incompleto:['Incompleto','alrt'], cancelado:['Cancelado','err']};
+    const cards = cs.map(c => {
+      const s = ST[c.status] || [c.status||'—','neu'];
+      const crs = Object.values(c.cronometros || {}).filter(Boolean).sort((a,b) => N(a.n)-N(b.n));
+      const orig = String(c.id||'').startsWith('manual') || String(c.origem||'').startsWith('manual') ? 'Pelo painel' : 'Mercado Pago';
+      const g = []; for (let i = 1; i <= N(c.garrafoes_previstos); i++){ const cr = crs.find(x => N(x.n) === i); g.push(`<div class="garrafa ${cr ? (B(cr.completo)?'feito':'atual') : 'fila'}" style="${cr && !B(cr.completo) && c.status!=='em_andamento' ? 'border-color:var(--alrt)' : ''}"><i style="${cr && !B(cr.completo) && c.status!=='em_andamento' ? 'height:40%;animation:none;background:var(--alrt)' : ''}"></i><b>${i}</b></div>`); }
+      return `<div class="card s6">
+        <h3>${ic('garrafa')} ${N(c.garrafoes_previstos)} garrafão(ões) · ${orig} <span class="dir"><span class="tag ${s[1]}">${s[0]}</span></span></h3>
+        <div class="garrafas">${g.join('')}</div>
+        <div class="linha"><span>Início</span><b>${dataHora(N(c.iniciado_em))}</b></div>
+        <div class="linha"><span>Valor</span><b>${N(c.valor) ? brl(c.valor) : '—'}</b></div>
+        <div class="linha"><span>Tempo de bomba / troca</span><b>${N(c.tempo_bomba_seg)} s / ${N(c.intervalo_troca_seg)} s</b></div>
+        <div class="linha"><span>Completos</span><b>${N(c.garrafoes_completos)} de ${N(c.garrafoes_previstos)}</b></div>
+        ${crs.length ? `<div class="rolar" style="margin-top:8px"><table class="tabela"><tr><th>#</th><th>Início</th><th>Durou</th><th>Situação</th></tr>
+          ${crs.map(x => `<tr><td>${N(x.n)}</td><td>${horaSeg(N(x.inicio))}</td><td>${x.durou_seg !== undefined ? N(x.durou_seg)+' s' : '…'}</td><td>${B(x.completo) ? '<span class="tag ok">completo</span>' : x.fim ? `<span class="tag alrt">${esc(x.motivo_fim||'parou')}</span>` : '<span class="tag azul">enchendo</span>'}</td></tr>`).join('')}</table></div>` : ''}
+        <div class="sub" style="margin-top:8px">${esc(c.id)}</div></div>`;
+    });
+    set('conteudo', cs.length ? `<p class="sub" style="margin-bottom:12px">Cada pedido (de 1 ou vários garrafões) com o tempo de cada garrafão. Mostra os 40 mais recentes.</p><div class="grade">${cards.join('')}</div>` : '<div class="card"><div class="vazio">Nenhum pedido registrado ainda</div></div>');
+  }
+};
+
+/* ---------------- MÁQUINA ---------------- */
+PG.maquina = {
+  fill(){
+    const st = S.st, cfg = S.cfg, on = online();
+    const L = (a, b) => `<div class="linha"><span>${a}</span><b>${b}</b></div>`;
+    const fila = Object.entries(S.fila);
+    const dev = S.dev || {};
+    set('conteudo', `<div class="grade">
+      <div class="card s6"><h3>${ic('wifi')} Conexão</h3>
+        ${L('Situação', on ? '<span class="tag ok">online</span>' : '<span class="tag err">offline</span>')}
+        ${L('Último sinal', `<span data-ha="${N(st.ultimo_heartbeat)}">${ha(N(st.ultimo_heartbeat))}</span>`)}
+        ${L('Wi-Fi', sinalWifi(st.rssi))}
+        ${L('IP na rede', esc(st.ip||'—'))}
+        ${L('Ligada há', st.uptime_seg ? dur(st.uptime_seg) : '—')}
+        ${L('Memória livre', st.heap_livre ? Math.round(N(st.heap_livre)/1024)+' KB (bloco '+Math.round(N(st.heap_bloco_max)/1024)+' KB)' : '—')}
+        ${L('Firmware', esc(st.versao||'—'))}
+        ${L('Funcionando desde', st.operacional_desde ? dataHora(N(st.operacional_desde)) : '—')}
+      </div>
+      <div class="card s6"><h3>${ic('relogio')} Mercado Pago <span class="dir">última hora</span></h3>
+        ${L('Modo', B(st.mp_modo_rapido) ? '<span class="tag ok">rápido</span>' : '<span class="tag alrt">lento</span>')}
+        ${L('Última consulta', N(st.mp_ultima_total_ms)+' ms (espera '+N(st.mp_ultima_espera_ms)+' ms)')}
+        ${L('Média / máxima', N(st.mp_media_hora_ms)+' ms / '+N(st.mp_max_hora_ms)+' ms')}
+        ${L('Consultas lentas', N(st.mp_lentas_hora))}
+        ${L('Falhas', N(st.mp_falhas_hora) ? `<span style="color:var(--err)">${N(st.mp_falhas_hora)}</span>` : '0')}
+        ${L('Maior demora para ver um pagamento', N(st.mp_deteccao_max_hora_seg)+' s')}
+        ${L('Avisos recebidos pelo webhook', N(st.webhook_recebidos))}
+      </div>
+      <div class="card s6"><h3>${ic('escudo')} Proteção de estornos</h3>
+        ${L('Situação', B(st.freio_ativo) ? `<span class="tag alrt">pausado: ${esc(st.freio_motivo||'')}</span>` : '<span class="tag ok">normal</span>')}
+        ${L('Estornos na última hora', `${N(st.estornos_hora)} de ${N(cfg.max_estornos_hora)||'—'}`)}
+        ${L('Estornos hoje', `${N(st.estornos_dia)} de ${N(cfg.max_estornos_dia)||'—'}`)}
+        ${L('Entregas hoje', N(st.entregas_dia))}
+        ${L('Simulação', B(st.modo_simulacao_aplicado) ? '<span class="tag alrt">ligada</span>' : 'desligada')}
+        ${B(st.freio_ativo) ? '<button class="btn larg" style="margin-top:12px" onclick="soltarFreio()">Reativar estornos automáticos</button>' : ''}
+      </div>
+      <div class="card s6"><h3>${ic('relogio')} Pagamentos chegando agora <span class="dir">${Object.keys(S.wh).length}</span></h3>
+        <p class="sub" style="margin-bottom:6px">Avisos do webhook que a máquina ainda não tratou. Normalmente some em 1 a 3 segundos.</p>
+        ${Object.keys(S.wh).length ? Object.entries(S.wh).map(([id,w]) => L(esc(id.startsWith('manual') ? 'Liberação pelo painel' : id), brl(w.valor) + (w.aprovado_utc ? ' · ' + ha(N(w.aprovado_utc)) : ''))).join('') : '<div class="vazio">Nenhum esperando</div>'}
+        ${L('Preço do garrafão', brl(cfg.valor))}
+      </div>
+      <div class="card s12"><h3>${ic('vendas')} Fila de estornos <span class="dir">${fila.length}</span></h3>
+        ${fila.length ? `<div class="rolar"><table class="tabela"><tr><th>Pagamento</th><th>Motivo</th><th>Tentativas</th><th>Próxima</th><th>Erro</th></tr>
+        ${fila.map(([id,f]) => `<tr><td>${esc(id)}</td><td>${esc(motivo(f.motivo))}</td><td>${N(f.tentativas)}</td><td>${N(f.proxima_tentativa) ? dataHora(N(f.proxima_tentativa)) : 'agora'}</td><td>${esc(f.ultimo_erro||'')}</td></tr>`).join('')}</table></div>` : '<div class="vazio">Nenhum estorno na fila</div>'}
+      </div>
+      <div class="card s6"><h3>${ic('wifi')} Quedas de conexão <span class="dir">recentes</span></h3>${logsGen(S.logs.conexao.slice(0,10))}</div>
+      <div class="card s6"><h3>${ic('alerta')} Travamentos / reinícios <span class="dir">recentes</span></h3>${logsGen(S.logs.travamentos.slice(0,10))}</div>
+      ${dev.status ? `<div class="card s12"><h3>${ic('chip')} Atualização remota</h3>${L('Última situação', esc(dev.status))}${dev.ultima_atualizacao ? L('Última atualização', dataHora(N(dev.ultima_atualizacao))) : ''}</div>` : ''}
+    </div>`);
+  }
+};
+
+/* ---------------- AJUSTES ---------------- */
+const CAMPOS = [
+  {g:'Venda', i:'moeda', itens:[
+    {k:'valor', n:'Preço do garrafão', d:'Valor de 1 garrafão. Pagamentos múltiplos liberam vários.', t:'num', suf:'R$', min:0.5, max:100, passo:0.5},
+    {k:'tempo_bomba_seg', n:'Tempo de bomba', d:'Quanto tempo a bomba fica ligada por garrafão.', t:'num', suf:'s', min:5, max:300, ap:'tempo_bomba_aplicado'},
+    {k:'ligado', n:'Vendas ligadas', d:'Desligado: pagamentos não liberam água.', t:'bool'}
+  ]},
+  {g:'Vários garrafões', i:'garrafa', itens:[
+    {k:'multi_garrafao', n:'Vender vários garrafões', d:'Pagamento de 2×, 3×… o preço libera vários garrafões seguidos.', t:'bool', ap:'multi_ativo_aplicado'},
+    {k:'intervalo_doses_seg', n:'Tempo para trocar o garrafão', d:'Pausa entre um garrafão e o próximo.', t:'num', suf:'s', min:5, max:300, ap:'intervalo_doses_aplicado'},
+    {k:'max_garrafoes', n:'Máximo de garrafões por pedido', d:'Vale para vendas e para liberação manual.', t:'num', suf:'', min:1, max:50, ap:'max_garrafoes_aplicado'}
+  ]},
+  {g:'Reservatório', i:'tanque', itens:[
+    {k:'reservatorio_capacidade_l', n:'Capacidade da caixa', d:'Total em litros quando está cheia.', t:'num', suf:'L', min:1, max:100000, ap:'reservatorio_capacidade_l'},
+    {k:'litros_por_venda', n:'Litros por garrafão', d:'Quanto desconta do reservatório a cada garrafão.', t:'num', suf:'L', min:1, max:100, ap:'litros_por_venda_aplicado'},
+    {k:'reservatorio_alerta_pct', n:'Avisar quando baixar de', t:'num', suf:'%', min:1, max:99},
+    {k:'reservatorio_critico_pct', n:'Crítico abaixo de', t:'num', suf:'%', min:1, max:99}
+  ]},
+  {g:'Pagamentos atrasados', i:'relogio', itens:[
+    {k:'liberar_ate_seg', n:'Liberar água até', d:'Pagamento visto com mais atraso que isso não libera sozinho.', t:'num', suf:'s', min:30, max:900, ap:'liberar_ate_aplicado'},
+    {k:'janela_estorno_min', n:'Prazo para estornar', d:'Depois desse prazo, o pagamento não é mais estornado automaticamente.', t:'num', suf:'min', min:1, max:240, ap:'janela_estorno_aplicada'},
+    {k:'liberar_apos_voltar', n:'Liberar pagamentos feitos com a máquina offline', d:'Quando a internet volta, libera a água de quem pagou durante a queda.', t:'bool', ap:'liberar_apos_voltar_aplicado'}
+  ]},
+  {g:'Estornos automáticos', i:'escudo', itens:[
+    {k:'estorno_auto_valor_incorreto', n:'Estornar valor errado', d:'Devolve pagamentos que não batem com o preço.', t:'bool'},
+    {k:'estorno_auto_sistema_pausado', n:'Estornar com vendas desligadas', d:'Devolve pagamentos feitos com as vendas desligadas.', t:'bool'},
+    {k:'max_estornos_hora', n:'Máximo de estornos por hora', t:'num', suf:'', min:1, max:100},
+    {k:'max_estornos_dia', n:'Máximo de estornos por dia', t:'num', suf:'', min:1, max:500},
+    {k:'percentual_max_estorno', n:'Máximo de estornos sobre as vendas', t:'num', suf:'%', min:5, max:100},
+    {k:'pausa_apos_entrega_seg', n:'Pausa depois de uma entrega', d:'Não estorna logo depois de liberar água.', t:'num', suf:'s', min:0, max:600}
+  ]},
+  {g:'Testes', i:'alerta', itens:[
+    {k:'modo_simulacao', n:'Modo simulação', d:'Estornos são só registrados, sem devolver dinheiro de verdade.', t:'bool', ap:'modo_simulacao_aplicado'}
+  ]}
+];
+const valorCfg = (c) => c.t === 'bool' ? (c.k === 'ligado' ? !(S.cfg.ligado === false || S.cfg.ligado === 'false') : B(cfgV(c.k))) : (cfgV(c.k) === undefined ? '' : N(cfgV(c.k)));
+PG.ajustes = {
+  shell: () => `<p class="sub" style="margin-bottom:14px">As mudanças vão para a máquina em poucos segundos. Onde aparece ✓, a máquina já confirmou que está usando o valor.</p>
+    <div class="grade">${CAMPOS.map(g => `<div class="card s6"><h3>${ic(g.i)} ${g.g}</h3>${g.itens.map(c => `
+      <div class="cfg"><div class="nome"><b>${c.n}</b>${c.d?`<small>${c.d}</small>`:''}<div class="ap" id="ap-${c.k}"></div></div>
+      ${c.t === 'bool'
+        ? `<button class="sw" id="f-${c.k}" onclick="mudarCfgBool('${c.k}')"></button>`
+        : `<input type="number" id="f-${c.k}" min="${c.min}" max="${c.max}" step="${c.passo||1}" inputmode="decimal" oninput="mudarCfg('${c.k}',this.value)"><span class="suf">${c.suf}</span>`}
+      </div>`).join('')}</div>`).join('')}</div>
+    <div class="barraSalvar" id="barraSalvar" hidden><span id="txtSalvar"></span><button class="btn claro peq" onclick="descartarCfg()">Descartar</button><button class="btn verde peq" onclick="salvarCfg()">Salvar</button></div>`,
+  fill(){
+    if (!$('barraSalvar')) return;
+    for (const g of CAMPOS) for (const c of g.itens){
+      const el = $('f-'+c.k); if (!el) continue;
+      const sujo = c.k in UI.cfgSuja, v = sujo ? UI.cfgSuja[c.k] : valorCfg(c);
+      if (c.t === 'bool') el.className = 'sw' + (v ? ' on' : '') + (sujo ? ' sujo' : '');
+      else { if (document.activeElement !== el && String(el.value) !== String(v)) el.value = v; el.classList.toggle('sujo', sujo); }
+      let ap = '';
+      if (c.ap && S.st[c.ap] !== undefined){
+        const a = c.t === 'bool' ? B(S.st[c.ap]) : N(S.st[c.ap]);
+        const atual = valorCfg(c);
+        ap = a === atual ? `<span class="ap ok">✓ máquina usando ${c.t==='bool' ? (a?'ligado':'desligado') : a + ' ' + c.suf}</span>`
+                         : `<span class="ap esp">⏳ máquina ainda usando ${c.t==='bool' ? (a?'ligado':'desligado') : a + ' ' + c.suf}</span>`;
+      }
+      set('ap-'+c.k, ap);
+    }
+    const n = Object.keys(UI.cfgSuja).length;
+    $('barraSalvar').hidden = !n;
+    $('txtSalvar').textContent = n + (n === 1 ? ' alteração não salva' : ' alterações não salvas');
+  }
+};
+function campo(k){ for (const g of CAMPOS) for (const c of g.itens) if (c.k === k) return c; }
+function mudarCfg(k, v){
+  const c = campo(k);
+  if (v === '' || Number(v) === valorCfg(c)) delete UI.cfgSuja[k]; else UI.cfgSuja[k] = Number(v);
+  PG.ajustes.fill();
+}
+function mudarCfgBool(k){
+  const c = campo(k), atual = k in UI.cfgSuja ? UI.cfgSuja[k] : valorCfg(c);
+  if (!atual === valorCfg(c)) delete UI.cfgSuja[k]; else UI.cfgSuja[k] = !atual;
+  PG.ajustes.fill();
+}
+function descartarCfg(){ UI.cfgSuja = {}; PG.ajustes.fill(); document.querySelectorAll('.cfg input').forEach(e => e.blur()); PG.ajustes.fill(); }
+async function salvarCfg(){
+  const upd = {}, erros = [];
+  for (const [k, v] of Object.entries(UI.cfgSuja)){
+    const c = campo(k);
+    if (c.t === 'num' && (isNaN(v) || v < c.min || v > c.max)){ erros.push(`${c.n}: entre ${c.min} e ${c.max}`); continue; }
+    upd[k] = c.t === 'num' && !c.passo ? Math.round(v) : v;
+    if (CFG_ALIAS[k]) upd[CFG_ALIAS[k]] = upd[k];   // grava também o nome usado pelo painel antigo
+  }
+  if (erros.length){ toast(erros[0], true); return; }
+  if (upd.reservatorio_critico_pct >= (upd.reservatorio_alerta_pct ?? N(S.cfg.reservatorio_alerta_pct))) { toast('O nível crítico precisa ser menor que o de aviso', true); return; }
+  if (upd.ligado === false && !await confirmar('Desligar as vendas?', 'Pagamentos não vão liberar água enquanto estiver desligado.', 'Salvar mesmo assim', 'verm')) return;
+  if (DEMO) Object.assign(S.cfg, upd);
+  if (await gravar(() => ref('/config').update(upd), 'Ajustes salvos')){ UI.cfgSuja = {}; if (upd.tempo_bomba_seg) UI.tempoSujo = false; }
+  PG.ajustes.fill();
+}
+
+/* ---------------- REGISTROS ---------------- */
+function logsGen(arr){
+  if (!arr.length) return '<div class="vazio">Nada registrado</div>';
+  return arr.map(x => {
+    const ts = N(x.timestamp || x.ts || x.inicio || x.criado_em || x.em || x.quando || x.fim);
+    const prin = x.mensagem || x.detalhe || x.motivo || x.evento || x.tipo || '';
+    const resto = Object.entries(x).filter(([k]) => !['timestamp','ts','mensagem','detalhe','nivel','_k'].includes(k) && x[k] !== prin)
+      .map(([k,v]) => `${esc(k.replace(/_/g,' '))}: <b>${esc(typeof v === 'object' ? JSON.stringify(v) : v)}</b>`).join(' · ');
+    const nv = String(x.nivel || (x.http_code && N(x.http_code) >= 400 ? 'erro' : '')).toLowerCase();
+    const tg = nv.startsWith('err') ? '<span class="tag err">erro</span> ' : nv.startsWith('warn') ? '<span class="tag alrt">aviso</span> ' : '';
+    return `<div class="log"><time>${ts ? dataHora(ts) : '—'}</time><div class="txt">${tg}${esc(prin)}${resto ? `<div class="kv">${resto}</div>` : ''}</div></div>`;
+  }).join('');
+}
+const ABAS_LOG = [['esp','Máquina'],['api','Mercado Pago'],['mp_api','Consultas MP'],['conexao','Conexão'],['travamentos','Reinícios'],['reservatorio','Reservatório']];
+PG.logs = {
+  shell: () => `<div class="filtros"><div class="seg" style="flex-wrap:wrap">${ABAS_LOG.map(([k,n]) => `<button data-la="${k}" class="${UI.logAba===k?'ativo':''}" onclick="UI.logAba='${k}';document.querySelectorAll('[data-la]').forEach(b=>b.classList.toggle('ativo',b.dataset.la==='${k}'));PG.logs.fill()">${n}</button>`).join('')}</div></div><div class="card" id="l-corpo"></div>`,
+  fill(){ set('l-corpo', logsGen(S.logs[UI.logAba] || [])); }
+};
+
+/* =====================================================================
+   FIREBASE
+   ===================================================================== */
+function lerLista(ref, chave){
+  ref.on('value', s => {
+    const v = s.val() || {};
+    S.logs[chave] = Object.entries(v).map(([k,x]) => ({...(typeof x === 'object' ? x : {valor:x}), _k:k}))
+      .sort((a,b) => N(b.timestamp||b.ts||b.inicio||b.criado_em) - N(a.timestamp||a.ts||a.inicio||a.criado_em) || (b._k > a._k ? 1 : -1));
+    desenhar();
+  }, erroLeitura);
+}
+function erroLeitura(e){ console.warn(e); toast('Sem permissão para ler os dados: ' + (e.code||e.message), true); }
+function noStatus(){
+  const b = B(S.st.bomba_ativa);
+  if (b && !S.bombaAnt) S.bombaDesde = agora();
+  if (!b) S.bombaDesde = 0;
+  S.bombaAnt = b;
+}
+function iniciarFirebase(){
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth(); db = firebase.database();
+  auth.onAuthStateChanged(u => {
+    S.user = u;
+    if (!u){ $('login').hidden = false; $('app').hidden = true; return; }
+    $('login').hidden = true; $('app').hidden = false;
+    $('usuarioTxt').textContent = u.email || '';
+    abrirApp();
+    const desde = () => agora() - 32*86400;
+    db.ref('.info/serverTimeOffset').on('value', s => { S.offset = s.val() || 0; });
+    let pronto = {st:false, cfg:false};
+    const marcar = k => { pronto[k] = true; if (pronto.st && pronto.cfg && !S.carregado){ S.carregado = true; navegar(UI.pag); } };
+    ref('/status').on('value', s => { S.st = s.val() || {}; noStatus(); marcar('st'); desenhar(); }, erroLeitura);
+    ref('/config').on('value', s => { S.cfg = s.val() || {}; marcar('cfg'); desenhar(); }, erroLeitura);
+    ref('/transacoes').orderByChild('processado_em').startAt(desde()).on('value', s => { S.trans = s.val() || {}; desenhar(); }, erroLeitura);
+    ref('/logs/mp_pagamentos').orderByChild('detectado_utc').startAt(desde()).on('value', s => { S.mp = s.val() || {}; desenhar(); }, () => {});
+    ref('/ciclos').orderByChild('iniciado_em').limitToLast(40).on('value', s => { S.ciclos = s.val() || {}; desenhar(); }, () => {});
+    ref('/fila_estornos').on('value', s => { S.fila = s.val() || {}; desenhar(); }, () => {});
+    ref('/developer').on('value', s => { S.dev = s.val() || {}; desenhar(); }, () => {});
+    ref('/webhook_pagamentos').on('value', s => { S.wh = s.val() || {}; desenhar(); }, () => {});
+    lerLista(ref('/logs/esp').limitToLast(80), 'esp');
+    lerLista(ref('/logs/api').limitToLast(80), 'api');
+    lerLista(ref('/logs/mp_api').limitToLast(80), 'mp_api');
+    lerLista(ref('/logs/conexao').limitToLast(60), 'conexao');
+    lerLista(ref('/logs/travamentos').limitToLast(40), 'travamentos');
+    lerLista(ref('/alertas/reservatorio').limitToLast(40), 'reservatorio');
+  });
+}
+async function entrar(ev){
+  ev.preventDefault();
+  $('erroLogin').hidden = true; $('btEntrar').disabled = true;
+  try { await auth.signInWithEmailAndPassword($('email').value.trim(), $('senha').value); }
+  catch(e){ $('erroLogin').hidden = false; }
+  $('btEntrar').disabled = false;
+}
+function sair(){ if (DEMO) return location.reload(); auth.signOut(); }
+function abrirApp(){
+  montarNav();
+  const h = location.hash.slice(1);
+  if (PAGINAS.some(p => p.id === h)) UI.pag = h;
+  document.querySelectorAll('[data-pag]').forEach(b => b.classList.toggle('ativo', b.dataset.pag === UI.pag));
+  $('conteudo').innerHTML = '<div class="card"><div class="vazio">Carregando dados da máquina…</div></div>';
+}
+
+/* =====================================================================
+   DEMONSTRAÇÃO (abrir com ?demo no fim do endereço)
+   ===================================================================== */
+function iniciarDemo(){
+  $('faixaDemo').hidden = false; $('app').hidden = false;
+  S.user = {email:'demo@visionagua'};
+  $('usuarioTxt').textContent = 'demonstração';
+  abrirApp();
+  const t0 = agora(); let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const tipos = ['bank_transfer','bank_transfer','bank_transfer','debit_card','credit_card'];
+  for (let d = 0; d < 30; d++){
+    const n = 14 + Math.floor(rnd() * 16) - (d === 0 ? 8 : 0);
+    for (let i = 0; i < n; i++){
+      const ts = inicioDia(d) + 6*3600 + Math.floor(rnd() * 15*3600);
+      if (ts > t0) continue;
+      const id = String(150000000000 + d*1000 + i), r = rnd();
+      const moeda = false && r, g = rnd() < .1 ? 2 + Math.floor(rnd()*2) : 1;
+      let status = 'liberado', mot = g > 1 ? 'multi_garrafoes' : moeda ? 'moeda_ok' : 'valor_ok';
+      if (!moeda && rnd() < .04){ status = 'estornado'; mot = 'valor_incorreto'; }
+      if (d === 0 && i === 1){ status = 'aguardando_autorizacao'; mot = 'valor_incorreto'; }
+      S.trans[id] = {id, valor: 2.5*g + (mot==='valor_incorreto' ? 1 : 0), status, origem: moeda ? 'moeda' : 'online', motivo:mot, processado_em:ts, data_pagamento_utc:ts-3, garrafoes:g, valor_esperado:2.5, valor_estornado: status==='estornado' ? 3.5 : undefined, estornado_em: status==='estornado' ? ts+40 : undefined};
+      if (!moeda) S.mp[id] = {payment_type_id: tipos[Math.floor(rnd()*tipos.length)], payment_method_id:'pix', atraso_aprovacao_deteccao_seg: 1 + Math.floor(rnd()*3), latencia_aprovacao_bomba_seg: 2 + Math.floor(rnd()*3), decisao:'LIBERAR', detectado_utc:ts};
+    }
+  }
+  S.trans['manual_'+(t0-3600)] = {id:'manual_'+(t0-3600), valor:0, status:'liberado', origem:'manual_dash', motivo:'manual', processado_em:t0-3600, garrafoes:1, autorizado_por:'dono@visionagua'};
+  const pid = '160000000001';
+  S.trans[pid] = {id:pid, valor:7.5, status:'liberado', origem:'online', motivo:'multi_garrafoes', processado_em:t0-95, garrafoes:3};
+  S.mp[pid] = {payment_type_id:'bank_transfer', detectado_utc:t0-95};
+  S.ciclos[pid] = {id:pid, valor:7.5, origem:'online', garrafoes_previstos:3, tempo_bomba_seg:59, intervalo_troca_seg:20, iniciado_em:t0-95, status:'em_andamento', garrafoes_completos:1,
+    cronometros:[null, {n:1, inicio:t0-95, previsto_seg:59, fim:t0-36, durou_seg:59, completo:true}, {n:2, inicio:t0-16, previsto_seg:59, completo:false}]};
+  S.ciclos['c2'] = {id:'manual_painel_' + (t0-7200), valor:5, origem:'online', garrafoes_previstos:2, tempo_bomba_seg:59, intervalo_troca_seg:20, iniciado_em:t0-7200, status:'incompleto', garrafoes_completos:1,
+    cronometros:[null, {n:1, inicio:t0-7200, previsto_seg:59, fim:t0-7141, durou_seg:59, completo:true}, {n:2, inicio:t0-7121, previsto_seg:59, fim:t0-7100, durou_seg:21, completo:false, motivo_fim:'comando manual pelo painel'}]};
+  S.cfg = {ligado:true, valor:2.5, tempo_bomba_seg:59, multi_garrafao:true, intervalo_doses_seg:20, max_garrafoes:6, reservatorio_capacidade_l:1000, litros_por_venda:20, reservatorio_alerta_pct:30, reservatorio_critico_pct:15,
+    moedeiro_expira_seg:120, liberar_ate_seg:180, janela_estorno_min:60, liberar_apos_voltar:true, estorno_auto_valor_incorreto:true, estorno_auto_sistema_pausado:false, max_estornos_hora:5, max_estornos_dia:20, percentual_max_estorno:30, pausa_apos_entrega_seg:30, modo_simulacao:false};
+  S.st = {online:true, ultimo_heartbeat:t0, bomba_ativa:true, versao:'2.9.5-ESP32', tempo_bomba_aplicado:59, multi_ativo_aplicado:true, intervalo_doses_aplicado:20, max_garrafoes_aplicado:6,
+    doses_total:3, dose_atual:2, doses_completas:1, cronometro_aberto:true, pedido_atual:pid, moedeiro_saldo_cent:150, moedeiro_ruidos:3, moedeiro_expira_aplicado:120,
+    mp_ultima_total_ms:840, mp_ultima_espera_ms:610, mp_media_hora_ms:910, mp_max_hora_ms:12948, mp_falhas_hora:0, mp_lentas_hora:1, mp_deteccao_max_hora_seg:3, mp_modo_rapido:true, webhook_recebidos:57,
+    reservatorio_litros:612, reservatorio_capacidade_l:1000, reservatorio_pct:61.2, reservatorio_estado:'ok', litros_por_venda_aplicado:20, rssi:-60, ip:'192.168.1.105',
+    heap_livre:139296, heap_bloco_max:77812, uptime_seg:18320, estornos_hora:0, estornos_dia:1, entregas_dia:23, freio_ativo:false, modo_simulacao_aplicado:false, liberar_ate_aplicado:180, janela_estorno_aplicada:60, liberar_apos_voltar_aplicado:true, operacional_desde:t0-18320};
+  S.logs.esp = [{timestamp:t0-95, nivel:'info', mensagem:'Venda de 3 garrafões — '+pid}, {timestamp:t0-3600, nivel:'info', mensagem:'Bomba ligada — manual'}, {timestamp:t0-7100, nivel:'warn', mensagem:'Pedido encerrado: 1 de 2'}];
+  S.logs.conexao = [{inicio:t0-50000, fim:t0-49940, duracao_seg:60, motivo:'roteador reiniciou'}];
+  S.carregado = true;
+  setInterval(() => { S.st.ultimo_heartbeat = agora(); }, 3000);
+  navegar(UI.pag);
+}
+
+/* =====================================================================
+   PARTIDA
+   ===================================================================== */
+setInterval(tique, 1000);
+if (DEMO) iniciarDemo();
+else if (typeof firebase === 'undefined'){ document.body.innerHTML = '<div style="padding:30px;font:16px system-ui">Sem internet: não foi possível carregar o painel.</div>'; }
+else iniciarFirebase();
 </script>
 </body>
 </html>
